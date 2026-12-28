@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The repository's single verification command. Run it as `nix develop -c ./check`;
+# The repository's single verification command. Run it as `nix develop -c scripts/check`;
 # CI runs exactly this. Add a step here when a new kind of source enters the tree.
-# It runs without network access, on what `./prepare` fetched.
+# It runs without network access, on what `scripts/prepare` fetched.
 set -euo pipefail
-cd "$(dirname "$0")"
-. ./cache.sh
+cd "$(dirname "$0")/.."
+. scripts/cache.sh
 
 # Fail on anything missing instead of fetching it or rewriting go.mod.
 export GOFLAGS=-mod=readonly
@@ -78,7 +78,7 @@ buf lint
 
 step "generated code"
 if [ ! -d web/node_modules ]; then
-  printf 'web/node_modules is missing: run ./prepare first\n'
+  printf 'web/node_modules is missing: run scripts/prepare first\n'
   exit 1
 fi
 # Generate elsewhere and compare, so that a stale tree is reported and left as it is.

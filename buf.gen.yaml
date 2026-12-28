@@ -1,4 +1,4 @@
-# Local plugins only: ./check generates without network access.
+# Local plugins only: scripts/check generates without network access.
 version: v2
 clean: true
 managed:

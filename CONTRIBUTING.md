@@ -18,7 +18,7 @@ The tree grows as code needs it; do not create a directory before something live
 | `cmd/<binary>/` | Go entry points; composition only |
 | `internal/<domain>/` | Server domain code, one package tree per owning boundary in [architecture.md](docs/design/architecture.md) |
 | `web/` | React web client (DEC-09) |
-| `flake.nix`, `prepare`, `refresh`, `check`, `cache.sh` | Development shell, the repository's commands and their shared cache setup |
+| `flake.nix`, `scripts/` | Development shell, the repository's commands and their shared cache setup |
 
 Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
 
@@ -27,13 +27,13 @@ Player and engine locations follow from M5. Fixtures live beside the tests that 
 Every tool comes from the flake's development shell; add a tool there, never to a machine. One command verifies the repository, after another has fetched its dependencies, and CI runs the same two:
 
 ```sh
-nix develop -c ./prepare  # with network: Go modules and npm packages, as locked
-nix develop -c ./check    # without network
+nix develop -c scripts/prepare  # with network: Go modules and npm packages, as locked
+nix develop -c scripts/check    # without network
 ```
 
-After editing dependencies, `nix develop -c ./refresh` (with network) brings `go.mod`, `go.sum` and `web/package-lock.json` in line. After editing a schema, `nix develop -c buf generate` updates the generated code; `./check` fails while it is stale. `TONARY_CACHE`, when set to an absolute writable directory, holds the caches of all three scripts.
+After editing dependencies, `nix develop -c scripts/refresh` (with network) brings `go.mod`, `go.sum` and `web/package-lock.json` in line. After editing a schema, `nix develop -c buf generate` updates the generated code; `scripts/check` fails while it is stale. `TONARY_CACHE`, when set to an absolute writable directory, holds the caches of all three scripts.
 
-`./check` runs without network access, so everything it needs comes from the development shell, from files in the repository or from what `./prepare` fetched. Together with review it is the gate on a merge, so it must cover everything that matters. When a change introduces a new kind of source, test or architectural rule, extend `check` in the same change. Never weaken a check to get a change through. Tests that need hardware or a real library are not part of `./check`; they are the operator's acceptance step, described in the task.
+`scripts/check` runs without network access, so everything it needs comes from the development shell, from files in the repository or from what `scripts/prepare` fetched. Together with review it is the gate on a merge, so it must cover everything that matters. When a change introduces a new kind of source, test or architectural rule, extend `check` in the same change. Never weaken a check to get a change through. Tests that need hardware or a real library are not part of `scripts/check`; they are the operator's acceptance step, described in the task.
 
 ## Issues
 
@@ -52,7 +52,7 @@ Mention problems you notice elsewhere as follow-up issues, without acting on the
 
 ## How changes are made
 
-[Kindling](https://github.com/katl-dev/orchestrator) develops the repository from its issues; until its instance for this repository is running, changes are made by hand as described at the end of this section. Kindling plans an issue, runs an agent on it in a sandbox built from the commit's development shell, runs `./check`, opens the pull request, has the change reviewed by a different model family, and merges it once the review approves and CI is green. Agents hold no authority: they change files in their worktree and return a result, and kindling carries out every side effect. An attempt that cannot finish says what it needs, and kindling escalates to the operator what a rule cannot settle.
+[Kindling](https://github.com/katl-dev/orchestrator) develops the repository from its issues; until its instance for this repository is running, changes are made by hand as described at the end of this section. Kindling plans an issue, runs an agent on it in a sandbox built from the commit's development shell, runs `scripts/check`, opens the pull request, has the change reviewed by a different model family, and merges it once the review approves and CI is green. Agents hold no authority: they change files in their worktree and return a result, and kindling carries out every side effect. An attempt that cannot finish says what it needs, and kindling escalates to the operator what a rule cannot settle.
 
 A change to [docs/north-star.md](docs/north-star.md) is a risky change and gets the stronger reviewer.
 

@@ -12,12 +12,12 @@ Deliverables are demonstrable product outcomes, not calendar commitments. Each i
 
 Runs alongside M1 and has no user-visible outcome of its own.
 
-- Repository, development shell, `./check`, CI and workflow. Done when CI passes on `main`.
-- Protobuf, Connect and React toolchains in the development shell and in `./check` (DEC-09, DEC-14).
+- Repository, development shell, `scripts/check`, CI and workflow. Done when CI passes on `main`.
+- Protobuf, Connect and React toolchains in the development shell and in `scripts/check` (DEC-09, DEC-14).
 - A small representative library fixture with duplicates, awkward credits, conflicting tags, multiple editions and corrupt or unavailable files, generated deterministically from synthetic audio.
 - A decision record for the initial media-root, asset and release-track identities and the evidence used to recognise a relocated file (the identity part of Q-03), without implementing a complete knowledge graph.
 
-**Exit:** `./check` builds and tests Go, Protobuf and web code in CI, tests can generate the fixture library, and the identity decision is recorded.
+**Exit:** `scripts/check` builds and tests Go, Protobuf and web code in CI, tests can generate the fixture library, and the identity decision is recorded.
 
 ## M1 — Import and browse a library
 

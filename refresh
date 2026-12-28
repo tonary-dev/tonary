@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-# Brings lock files in line after a dependency edit. Needs network; run it as `nix develop -c ./refresh`.
-set -euo pipefail
-cd "$(dirname "$0")"
-. ./cache.sh
-
-go mod tidy
-npm --prefix web install
