@@ -33,6 +33,7 @@ go.work.sum
 result
 result-*
 .direnv/
+.envrc.local
 
 # Web client dependencies
 node_modules/
