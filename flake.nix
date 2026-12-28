@@ -18,6 +18,8 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.buf
+            pkgs.ffmpeg-headless
+            pkgs.flac
             pkgs.go
             pkgs.gopls
             pkgs.lychee

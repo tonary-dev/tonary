@@ -20,7 +20,7 @@ The tree grows as code needs it; do not create a directory before something live
 | `web/` | React web client (DEC-09) |
 | `flake.nix`, `scripts/` | Development shell, the repository's commands and their shared cache setup |
 
-Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
+Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. The generated music library shared by several packages lives in [`internal/musicfixture`](internal/musicfixture/). Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
 
 ## Tools and verification
 
