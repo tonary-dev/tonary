@@ -41,13 +41,14 @@ Requirements and principles change only through the north star's own process. De
 | DEC-17 | Accepted 2026-12-28 | Sessions and queues are built once in playback control. A browser is a kind of zone that fetches audio from an authorised media interface and reports its state; it does not use the engine API. | Web playback arrives before any engine exists, and browsers fit a push-audio engine poorly. Endpoint playback later joins the same sessions and queues. |
 | DEC-18 | Accepted 2026-12-28 | MusicBrainz is the first external metadata adapter and arrives with manual curation in M4. It supplies candidates and conflicts for review and never applies changes on its own. | Proves the evidence model (DEC-03) against a real provider early. |
 | DEC-19 | Accepted 2026-12-28 | The server is deployed to the operator's Kubernetes cluster against the real library from M1. It has no ingress until authentication exists in M2. | Real-library problems surface while the model is cheap to change. |
+| DEC-20 | Proposed | [Persist independent root, asset and release-track IDs](0020-media-identity.md). Verify roots with operator markers and recognise unambiguous moves by whole-file digest. | Exercise mount loss, duplicate copies and cross-root moves with the fixture. Measure first and repeat scan costs over NFS. |
 
 ## Open questions
 
 | ID | Area | Question / decision criterion |
 | --- | --- | --- |
 | Q-01 | Name | Confirm the public name and domain. Until then `tonary` is used for the module path, binaries, Protobuf package and image, and stays out of persisted identifiers and stored data so that a rename remains mechanical. |
-| Q-03 | Storage | Choose authoritative and derived storage layout, migration strategy, media identity evidence, root verification and relocation behaviour. The identity part is needed in M0. |
+| Q-03 | Storage | Choose authoritative and derived storage layout and migration strategy. DEC-20 covers media identity. |
 | Q-04 | Library | Decide the minimal schema, merge/split semantics, release-edition preferences, provider policies and manual override granularity. |
 | Q-05 | Browse groups | Select public terminology, default memberships, shared versus personal rules and visual interaction. |
 | Q-06 | Audio engine | Choose the player's language, codec libraries, binding strategy, buffer model, processing representation and initial format coverage through measurements (M5). |
