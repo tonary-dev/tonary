@@ -41,7 +41,7 @@ A successful rescan converges on the same state if nothing changed. Repeated ing
 
 ## Metadata reconciliation
 
-A provider makes an observation or candidate claim about an entity or relationship. The reconciliation domain interprets these observations to establish canonical values and associations.
+A provider makes an observation or candidate claim about an entity or relationship. The reconciliation domain interprets these observations to establish canonical values and associations. Embedded tags are the first such source, and [metadata.md](metadata.md) specifies how they are read until others exist (DEC-22).
 
 Conceptual evidence includes the source identity, source record or file version, raw and normalised values, entity scope, observed time and any confidence or matching rationale. Confidence scores from different providers are not inherently comparable. Policies should be deterministic given a versioned set of inputs, except where a deliberately probabilistic provider is used to generate proposals.
 

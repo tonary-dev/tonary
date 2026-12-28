@@ -51,13 +51,15 @@ Provide an authenticated, documented API for library browsing, search, metadata 
 
 Web clients need current playback state, queue revisions, scan progress and administrative updates. Use a snapshot plus an incremental event mechanism with defined resynchronisation after interruption. A disconnected client must be able to recover authoritative state without an uninterrupted event stream. Do not expose internal database change events as the public API.
 
-The API is defined in Protobuf and served with Connect RPC (DEC-14). The schemas are the contract: Go and TypeScript code is generated from them, and server streaming carries the event mechanism. No public API framework is required for a local spike that is explicitly disposable.
+The API is defined in Protobuf and served with Connect RPC (DEC-14). The schemas are the contract: Go and TypeScript code is generated from them, and server streaming carries the event mechanism. No public API framework is required for a local spike that is explicitly disposable. [api.md](api.md) holds the conventions every operation follows, and [web.md](web.md) the structure of the first client.
 
 ## Persistence and jobs
 
 PostgreSQL is the primary persistence mechanism (DEC-02), chosen for transactional state, relational queries, indexing and Kubernetes operation. Its full-text capabilities and optional pgvector extension may cover early search and embeddings. Validate search quality, query plans and operational cost before adding other stores.
 
-User data, identity links, corrections, browse groups, settings and history are durable. Artwork and analysis artifacts may use application-managed file or object storage according to actual requirements. The system must support backup and restore of all authoritative data, including any data stored outside the database. Search and embedding indexes should be rebuildable.
+User data, identity links, corrections, browse groups, settings and history are durable. PostgreSQL is the only authoritative store (DEC-21): a backup of the database is a backup of everything a person decided and everything needed to recognise the collection again. The server also has a data directory, which holds only derivations that can be rebuilt from the database and the media roots, artwork renditions first. Losing it costs the time to derive them again and nothing else, so it needs no backup and may be ephemeral. Search and embedding indexes should be rebuildable in the same way.
+
+Each table has one owning package, which is the only code that writes it. The oldest PostgreSQL the server supports is the major version in the development shell, since that is the one every test runs against.
 
 Ingestion, reconciliation, provider fetches and audio analysis are cancellable, resumable jobs with bounded resource usage. Jobs should tolerate duplicate execution, preserve progress where useful and report per-item failures. A database-backed work queue is a candidate when durable jobs become necessary. Do not add a general workflow engine or message broker before a concrete need.
 
@@ -89,7 +91,11 @@ Server deployment should use read-only media mounts, configurable persistent app
 
 Configuration has explicit defaults, validation and secret references. Distinguish operator-level settings from user-curated state. Document which settings require a restart and which can change during playback. Avoid requiring a cluster to exercise normal application development.
 
-Expose structured logs, health and readiness checks and useful metrics. Correlate playback session and job identifiers across components. Report queue lag, scan progress, unavailable roots, provider failures, endpoint reachability, underruns and processing errors where measured. Avoid uncontrolled high-cardinality metrics and secret-bearing labels. OpenTelemetry and Prometheus-compatible metrics are candidates, not mandatory early dependencies.
+Settings are command-line flags, and each can also be given as an environment variable (DEC-23). A secret is never a flag value, because arguments are visible to other processes: it comes from the environment or from a file that a setting names. The server validates every setting before it listens and refuses to start on an invalid one, with an error that names the setting and never prints a secret. Every setting has a default except those only the operator can know: where the database is, which directories hold music and, until M2, who the fixed principal is. A setting is read at start and changes with a restart.
+
+A media root is configured as an absolute path, or as an identifier and a path when the operator moves a known root ([library.md](library.md#media-roots)). Roots are not managed through the API, because a path means something only where the operator mounted it.
+
+Expose structured logs, health and readiness checks and useful metrics. The server is ready when it has reached the database and applied its migrations. Readiness does not depend on a media root, a scan or an optional provider, so that an unavailable share degrades the library and does not take the application out of service. Correlate playback session and job identifiers across components. Report queue lag, scan progress, unavailable roots, provider failures, endpoint reachability, underruns and processing errors where measured. Avoid uncontrolled high-cardinality metrics and secret-bearing labels. OpenTelemetry and Prometheus-compatible metrics are candidates, not mandatory early dependencies.
 
 ## Initial technology hypotheses
 
@@ -99,6 +105,7 @@ Expose structured logs, health and readiness checks and useful metrics. Correlat
 - Protobuf schemas served with Connect RPC (accepted, DEC-14).
 - ALSA hardware access for the first-party endpoint; investigate other Linux audio paths as needed.
 - Established native codecs and DSP libraries, potentially via FFmpeg or smaller purpose-specific libraries. Evaluate codec coverage, integration, licensing, real-time behaviour and exactness.
+- Scanning probes and hashes media inside the server process, in Go, with no external program (proposed, DEC-25). This covers reading containers and tags, not decoding audio.
 - OCI images and documented Kubernetes configuration; avoid mandatory platform-specific controllers.
 
 The audio engine language, native binding strategy, transport and library choices are open. Do not force a Go implementation of every low-level audio algorithm, nor introduce native complexity into unrelated server domains.
