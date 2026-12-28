@@ -1,21 +1,10 @@
 ---
 name: Spike
-about: Disposable work that answers one open question
+about: One question that needs an experiment
+labels: kind/spike
 ---
 
-**Roadmap deliverable:** <!-- e.g. M5 -->
-**Answers:** <!-- Q-nn -->
+<!-- The single question to answer, the Q entry it belongs to, the alternatives to compare and the evidence the recommendation must rest on. -->
 
-## Question
-
-<!-- The single question to answer. -->
-
-## Alternatives to compare
-
-## Evidence required
-
-<!-- The measurements or demonstrations the recommendation must rest on. -->
-
-## Exit
-
-<!-- The decision record to propose, and what happens to the spike code. -->
+**Done when:**
+- A report in `docs/spikes/` answers the question from observed evidence and recommends a decision.

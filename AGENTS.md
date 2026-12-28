@@ -10,9 +10,9 @@ Respect the actual codebase and established local conventions. The foundation do
 
 ## Working rules
 
-- Verify with `nix develop -c ./check`. It is the only verification command; extend it when you add a new kind of source or test, and do not invent others.
-- Use `jj`, one change per task, in your own workspace. Push a bookmark and open a pull request, and merge it once CI is green. Do not push to `main` directly.
-- The north star binds every change. If your task conflicts with it, report the conflict as the result of the task; a change to the north star is its own issue and pull request. If a task cannot proceed without settling an open question (`Q`), or needs an alternative to a recorded decision, change the register first in its own pull request rather than choosing silently in code.
+- Verify with `nix develop -c ./check`. It is the only verification command and runs without network access; extend it when you add a new kind of source or test, and do not invent others.
+- An orchestrator normally runs you on one issue: it gives you a worktree, and it commits, pushes, opens the pull request and merges. Follow its brief for those mechanics and return the result it asks for. Only when you work directly for the operator do the version-control steps in CONTRIBUTING.md apply to you.
+- The north star binds every change. If your task conflicts with it, report the conflict as the result of the task; a change to the north star is its own issue and pull request. If a task cannot proceed without settling an open question (`Q`), or needs an alternative to a recorded decision, stop and say what decision is needed rather than choosing silently in code; the decision is its own issue.
 - CONTRIBUTING.md lists what needs the operator first: dependencies not clearly compatible with Apache-2.0, real hardware or library access, and publishing.
 - The current focus is stated at the top of the [roadmap](docs/product/roadmap.md). Work outside it needs a task that says so.
 

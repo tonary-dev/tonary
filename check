@@ -11,7 +11,7 @@ nixfmt --check flake.nix
 
 step "markdown links"
 # Offline: checks links between files in the repository, not external URLs.
-lychee --offline --no-progress --exclude-path spikes .
+lychee --offline --no-progress .
 
 step "documentation index"
 # Every document is listed in docs/README.md, and every decision record in the register.
@@ -19,6 +19,8 @@ missing=0
 while IFS= read -r f; do
   rel="${f#docs/}"
   [ "$rel" = README.md ] && continue
+  # Spike reports are indexed by their directory.
+  case "$rel" in spikes/[0-9]*) continue ;; esac
   if ! grep -qF "](${rel})" docs/README.md; then
     printf 'not in docs/README.md: %s\n' "$f"
     missing=1
@@ -50,7 +52,7 @@ if [ -n "$duplicates" ]; then
 fi
 # Answered questions stay mentioned in the register's own history line.
 referenced="$(
-  find . -name '*.md' -not -path './.git/*' -not -path './.jj/*' -not -path './spikes/*/*' -print0 |
+  find . -name '*.md' -not -path './.git/*' -not -path './.jj/*' -print0 |
     xargs -0 grep -ohE '\b((REQ|DEC|Q|PP|EP)-[0-9]+|M[0-9]+)\b' | sort -u
 )"
 retired="$(grep -E '^Q-[0-9]+.* (was|were) answered by ' docs/decisions/README.md | grep -oE 'Q-[0-9]+' | sort -u || true)"
