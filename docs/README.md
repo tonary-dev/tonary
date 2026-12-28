@@ -27,11 +27,14 @@ Kept true to the code. One file per owning area.
 - [README.md](decisions/README.md): the register of decisions (`DEC`) and open questions (`Q`) with their status.
 - [0000-template.md](decisions/0000-template.md): the template for a decision record.
 
+### `spikes/` — evidence
+
+- [README.md](spikes/README.md): reports of spike issues, one file per issue, listed by the directory rather than here.
+
 ### Elsewhere
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md): the workflow for people and agents.
 - [AGENTS.md](../AGENTS.md): design rules agents apply while writing code.
-- [spikes/README.md](../spikes/README.md): how experiments are run and retired.
 
 ## How to read them
 
@@ -53,7 +56,7 @@ The documents specify intent and observable behaviour. Schemas, wire formats and
 | How to contribute, or what agents must do | `CONTRIBUTING.md` or `AGENTS.md` |
 | API reference | Comments in the `.proto` files; the reference is generated |
 | Why a piece of code is the way it is | A comment or package documentation beside it |
-| The question and findings of a live experiment | `spikes/<slug>/README.md`, folded into a decision record when it ends |
+| The question and findings of an experiment | `spikes/<issue number>-<slug>.md`, written by its spike issue |
 | Callers left behind by an unfinished refactoring | `open-migrations.md`, which exists only while work remains |
 
 Status reports, progress summaries, per-task plans, analysis of a single change and copies of what an issue or pull request already says do not get a document.
@@ -68,4 +71,4 @@ Status reports, progress summaries, per-task plans, analysis of a single change 
 - Refer to requirements, principles and decisions by ID or link; never restate them.
 - A change that makes a document untrue updates it in the same change.
 
-`./check` enforces what it can: links resolve, every file under `docs/` is in the index, every ID referenced is defined exactly once, and every decision record is linked from the register.
+`./check` enforces what it can: links resolve, every file under `docs/` is in the index (spike reports aside), every ID referenced is defined exactly once, and every decision record is linked from the register.

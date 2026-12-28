@@ -17,7 +17,6 @@ The tree grows as code needs it; do not create a directory before something live
 | `cmd/<binary>/` | Go entry points; composition only |
 | `internal/<domain>/` | Server domain code, one package tree per owning boundary in [architecture.md](docs/design/architecture.md) |
 | `web/` | React web client (DEC-09) |
-| `spikes/<slug>/` | Disposable experiments; see [spikes/README.md](spikes/README.md) |
 | `flake.nix`, `check` | Development shell and the verification command |
 
 Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
@@ -30,47 +29,47 @@ Every tool comes from the flake's development shell; add a tool there, never to 
 nix develop -c ./check
 ```
 
-CI is the only gate on a merge, so `./check` must cover everything that matters. When a change introduces a new kind of source, test or architectural rule, extend `check` in the same change. Never weaken a check to get a change through. Tests that need hardware or a real library are not part of `./check`; they are the operator's acceptance step, described in the task.
+`./check` runs without network access, so everything it needs comes from the development shell or from files in the repository. Together with review it is the gate on a merge, so it must cover everything that matters. When a change introduces a new kind of source, test or architectural rule, extend `check` in the same change. Never weaken a check to get a change through. Tests that need hardware or a real library are not part of `./check`; they are the operator's acceptance step, described in the task.
 
-## Tasks
+## Issues
 
-Work is tracked as GitHub issues, created from the task or spike template, and each names the roadmap deliverable it serves. A task states its goal, its acceptance check, the constraints that apply and what it leaves alone.
+All work starts from a GitHub issue. An issue carries exactly one kind label:
 
-Take one task at a time and say on the issue that you have taken it. Mention problems you notice elsewhere in the issue or pull request without acting on them.
+| Label | Use | Result |
+| --- | --- | --- |
+| `kind/task` | A change one attempt can finish and verify | A merged pull request |
+| `kind/design` | A decision or design to settle before work is filed | A change to `docs/design/` or the decision register, and the issues that follow from it |
+| `kind/spike` | One question that needs an experiment | A report in `docs/spikes/` that recommends a decision |
+| `kind/epic` | A parent that groups other issues | Nothing of its own |
 
-## Changes
+The body says what is wrong or missing, names the roadmap deliverable and the `REQ`, `DEC` or `Q` entries that apply, and ends with a line that begins exactly `**Done when:**` followed by criteria a test or a reader can observe. An issue that depends on another uses GitHub's blocked-by link, not prose. The `Priority` field orders the work.
 
-The repository uses [jj](https://jj-vcs.github.io/jj/) colocated with Git.
+Mention problems you notice elsewhere as follow-up issues, without acting on them.
 
-- Make one change per task, with a message whose subject says what the change does and whose body says why. Reference the issue and any `REQ`, `DEC` or `Q` entries it touches.
-- Work in parallel through separate jj workspaces, created beside the checkout from the remote head and forgotten once merged:
+## How changes are made
 
-  ```sh
-  jj workspace add ../tonary-<task> -r main@origin
-  jj workspace forget tonary-<task> && rm -rf ../tonary-<task>
-  ```
+[Kindling](https://github.com/katl-dev/orchestrator) develops the repository from its issues; until its instance for this repository is running, changes are made by hand as described at the end of this section. Kindling plans an issue, runs an agent on it in a sandbox built from the commit's development shell, runs `./check`, opens the pull request, has the change reviewed by a different model family, and merges it once the review approves and CI is green. Agents hold no authority: they change files in their worktree and return a result, and kindling carries out every side effect. An attempt that cannot finish says what it needs, and kindling escalates to the operator what a rule cannot settle.
 
-- Fetch and rebase onto `main@origin` before pushing. Push a bookmark named for the task and open a pull request; never push to `main` directly and never rewrite it.
-- The pull request follows the template: behaviour, decisions and trade-offs, new dependencies with their licences, and what was actually verified.
-- Merge your pull request once CI is green.
+A change to [docs/north-star.md](docs/north-star.md) is a risky change and gets the stronger reviewer.
+
+A person working by hand uses [jj](https://jj-vcs.github.io/jj/) colocated with Git: one change per issue, rebased onto `main@origin`, pushed as a bookmark and opened as a pull request that follows the template. `main` accepts only pull requests whose check has passed, and is never rewritten.
 
 The repository is public. Never commit secrets, private library contents, listening data or copyrighted audio; fixtures use synthetic, public-domain or authorised material.
 
 ## The north star and decisions
 
-[docs/north-star.md](docs/north-star.md) holds the requirements and principles and binds every change. It changes only in an issue and pull request of its own, reviewed as a risky change; a task that conflicts with it stops and reports the conflict.
+[docs/north-star.md](docs/north-star.md) holds the requirements and principles and binds every change. It changes only in an issue and pull request of its own; a task that conflicts with it stops and reports the conflict.
 
-The [decision register](docs/decisions/README.md) records every decision and open question, and its header defines what each status allows. To record or change a decision:
+The [decision register](docs/decisions/README.md) records every decision and open question, and its header defines what each status allows. A decision is recorded through a `kind/design` issue, or a `kind/spike` issue when the question needs evidence first:
 
-1. Gather evidence, with a spike if the question needs one.
-2. Add or update the `DEC` entry in the register. If the decision is expensive to reverse, write a record in `docs/decisions/` from [the template](docs/decisions/0000-template.md) and link it from the entry.
-3. Open a pull request that contains only the decision, separate from the code that builds on it, so that the decision is visible on its own.
+1. The change adds or updates the `DEC` entry in the register. If the decision is expensive to reverse, it also adds a record in `docs/decisions/` from [the template](docs/decisions/0000-template.md), linked from the entry.
+2. The change contains only the decision, separate from the code that builds on it, so that the decision is visible on its own.
 
-Where a roadmap item says the operator chooses, the pull request presents the evidence and waits for that choice.
+Where a roadmap item says the operator chooses, the issue presents the evidence and waits for that choice.
 
 ## What needs the operator first
 
-Ask before doing any of these, and do the rest without asking:
+Stop and say so before doing any of these, and do the rest without asking:
 
 - Adding a dependency whose licence is not clearly compatible with Apache-2.0 (DEC-11), or one that makes an external service mandatory.
 - Touching real endpoints, the real music library or any deployed installation.
