@@ -30,7 +30,7 @@ MusicBrainz's entity model is a useful reference for recordings, works, releases
 
 ## Media observations and scanning
 
-A scan observes a media root and its contents. Keep the root's availability and scan completion status separate from individual media availability. A failed or incomplete scan must not be treated as evidence that unobserved files were deleted. Unmounting NFS must not turn an empty underlying mountpoint into an authoritative empty library. Use an explicit root availability check or operator-configured sentinel where needed and design for interrupted enumeration.
+A scan observes a media root and its contents. Keep the root's availability and scan completion status separate from individual media availability. A failed or incomplete scan must not be treated as evidence that unobserved files were deleted. Unmounting NFS must not turn an empty underlying mountpoint into an authoritative empty library. Check availability against stored inventory and track interrupted enumeration separately (DEC-20).
 
 Media probes gather technical properties, embedded tags, artwork and optional identity evidence. Record source, observed version, time and relevant parser information. Cheap change detection may use size, timestamps and file identity; these are hints. File hashes can identify byte-identical content, while decoded-audio hashes or fingerprints serve different purposes. None alone proves that two musical editions are interchangeable. [Library inventory](library.md) specifies root verification, hashing, matching and the lifetime of references (DEC-20).
 
