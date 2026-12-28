@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fetches everything ./check needs. Needs network; run it as `nix develop -c ./prepare`.
+set -euo pipefail
+cd "$(dirname "$0")"
+. ./cache.sh
+
+go mod download
+npm --prefix web ci

@@ -55,7 +55,7 @@ The API is defined in Protobuf and served with Connect RPC (DEC-14). The schemas
 
 ## Persistence and jobs
 
-A relational database is the proposed primary persistence mechanism. PostgreSQL is the leading candidate because of transactional state, relational queries, indexing and Kubernetes operation. Its full-text capabilities and optional pgvector extension may cover early search and embeddings. Validate search quality, query plans and operational cost before adding other stores.
+PostgreSQL is the primary persistence mechanism (DEC-02), chosen for transactional state, relational queries, indexing and Kubernetes operation. Its full-text capabilities and optional pgvector extension may cover early search and embeddings. Validate search quality, query plans and operational cost before adding other stores.
 
 User data, identity links, corrections, browse groups, settings and history are durable. Artwork and analysis artifacts may use application-managed file or object storage according to actual requirements. The system must support backup and restore of all authoritative data, including any data stored outside the database. Search and embedding indexes should be rebuildable.
 

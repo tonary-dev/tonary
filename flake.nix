@@ -13,14 +13,18 @@
         );
     in
     {
-      # Everything ./check runs comes from here, so CI and local runs agree.
+      # Every tool the repository's scripts run comes from here, so CI and local runs agree.
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [
+            pkgs.buf
             pkgs.go
             pkgs.gopls
             pkgs.lychee
             pkgs.nixfmt
+            pkgs.nodejs
+            pkgs.protoc-gen-connect-go
+            pkgs.protoc-gen-go
           ];
         };
       });
