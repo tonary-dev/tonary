@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# The repository's single verification command. Run it as `nix develop -c ./check`;
+# The repository's single verification command. Run it as `nix develop -c scripts/check`;
 # CI runs exactly this. Add a step here when a new kind of source enters the tree.
+# It runs without network access, on what `scripts/prepare` fetched.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
+. scripts/cache.sh
+
+# Fail on anything missing instead of fetching it or rewriting go.mod.
+export GOFLAGS=-mod=readonly
+export GOPROXY=off
+export npm_config_offline=true
+export npm_config_update_notifier=false
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -11,7 +19,7 @@ nixfmt --check flake.nix
 
 step "markdown links"
 # Offline: checks links between files in the repository, not external URLs.
-lychee --offline --no-progress .
+lychee --offline --no-progress --exclude-path web/node_modules .
 
 step "documentation index"
 # Every document is listed in docs/README.md, and every decision record in the register.
@@ -52,7 +60,7 @@ if [ -n "$duplicates" ]; then
 fi
 # Answered questions stay mentioned in the register's own history line.
 referenced="$(
-  find . -name '*.md' -not -path './.git/*' -not -path './.jj/*' -print0 |
+  find . -name '*.md' -not -path './.git/*' -not -path './.jj/*' -not -path './web/node_modules/*' -print0 |
     xargs -0 grep -ohE '\b((REQ|DEC|Q|PP|EP)-[0-9]+|M[0-9]+)\b' | sort -u
 )"
 retired="$(grep -E '^Q-[0-9]+.* (was|were) answered by ' docs/decisions/README.md | grep -oE 'Q-[0-9]+' | sort -u || true)"
@@ -62,20 +70,45 @@ if [ -n "$undefined" ]; then
   exit 1
 fi
 
-# go.mod exists before any package does; Go steps start once there is one.
-if [ -n "$(go list ./... 2>/dev/null)" ]; then
-  step "go formatting"
-  unformatted="$(gofmt -l .)"
-  if [ -n "$unformatted" ]; then
-    printf 'gofmt needed:\n%s\n' "$unformatted"
-    exit 1
-  fi
+step "protobuf formatting"
+buf format -d --exit-code
 
-  step "go vet"
-  go vet ./...
+step "protobuf lint"
+buf lint
 
-  step "go test"
-  go test ./...
+step "generated code"
+if [ ! -d web/node_modules ]; then
+  printf 'web/node_modules is missing: run scripts/prepare first\n'
+  exit 1
 fi
+# Generate elsewhere and compare, so that a stale tree is reported and left as it is.
+generated="$(mktemp -d)"
+trap 'rm -rf "$generated"' EXIT
+buf generate --output "$generated"
+diff -ru internal/gen "$generated/internal/gen"
+diff -ru web/src/gen "$generated/web/src/gen"
+
+step "go formatting"
+# npm packages may ship Go files; go.mod's ignore directive keeps them out of ./... too.
+unformatted="$(find . -name '*.go' -not -path './web/node_modules/*' -exec gofmt -l {} +)"
+if [ -n "$unformatted" ]; then
+  printf 'gofmt needed:\n%s\n' "$unformatted"
+  exit 1
+fi
+
+step "go vet"
+go vet ./...
+
+step "go test"
+go test ./...
+
+step "web types"
+npm --prefix web run typecheck
+
+step "web test"
+npm --prefix web run test
+
+step "web build"
+npm --prefix web run build
 
 printf '\ncheck passed\n'

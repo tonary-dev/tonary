@@ -9,7 +9,8 @@ The project is at its foundation stage: the [roadmap](docs/product/roadmap.md) s
 - [AGENTS.md](AGENTS.md) holds the design rules for coding agents.
 
 ```sh
-nix develop -c ./check
+nix develop -c scripts/prepare
+nix develop -c scripts/check
 ```
 
-runs every verification the repository has.
+fetches the dependencies, then runs every verification the repository has.

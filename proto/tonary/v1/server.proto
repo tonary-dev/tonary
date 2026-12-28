@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package tonary.v1;
+
+// ServerService describes the running server.
+service ServerService {
+  // GetServerInfo reports which server build is answering.
+  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse) {}
+}
+
+// GetServerInfoRequest has no parameters.
+message GetServerInfoRequest {}
+
+// GetServerInfoResponse describes the running server.
+message GetServerInfoResponse {
+  // The server's version as recorded in its build.
+  string version = 1;
+}

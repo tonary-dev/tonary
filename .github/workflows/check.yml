@@ -14,4 +14,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix develop -c ./check
+      - run: nix develop -c scripts/prepare
+      - run: nix develop -c scripts/check

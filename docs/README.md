@@ -71,4 +71,4 @@ Status reports, progress summaries, per-task plans, analysis of a single change 
 - Refer to requirements, principles and decisions by ID or link; never restate them.
 - A change that makes a document untrue updates it in the same change.
 
-`./check` enforces what it can: links resolve, every file under `docs/` is in the index (spike reports aside), every ID referenced is defined exactly once, and every decision record is linked from the register.
+`scripts/check` enforces what it can: links resolve, every file under `docs/` is in the index (spike reports aside), every ID referenced is defined exactly once, and every decision record is linked from the register.
