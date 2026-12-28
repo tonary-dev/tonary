@@ -1,6 +1,6 @@
 # Library inventory and identity
 
-**Status:** proposed design under [DEC-20](../decisions/0020-media-identity.md). Owns media roots, scans and their evidence, and what keeps an asset and a track the same through changes on disk. [domain.md](domain.md) defines the terms.
+**Status:** proposed design under [DEC-20](../decisions/0020-media-identity.md). Owns media roots, scans and their evidence, and what keeps an asset and a track the same through changes on disk. [metadata.md](metadata.md) owns what the tags of those files become for browsing, and [domain.md](domain.md) defines the terms.
 
 ## What this asks of people
 
@@ -58,9 +58,9 @@ The audio digest of a FLAC file covers every byte after the last metadata block,
 
 Decoded samples were rejected as the basis for the audio digest because decoding costs far more than hashing and the result still recurs across unrelated releases. Technical properties alone were rejected for asset identity because a different master of the same length has the same properties; they are used below only where the location already points at one track, and as a reason to ask.
 
-Every read is bounded in concurrency and memory, checks for cancellation between reads and yields to playback. Probing and hashing use one opened file, and afterwards confirm that the hints are unchanged and that the path still names the file that was read. A probe reads headers and does not establish that the audio is intact; a file found damaged when it is read in full is marked with that error.
+Reading happens inside the server process, without an external program (DEC-25), so that the bounds and checks here cover everything that touches a file. Every read is bounded in concurrency and memory, checks for cancellation between reads and yields to playback. Probing and hashing use one opened file, and afterwards confirm that the hints are unchanged and that the path still names the file that was read. A probe reads headers and does not establish that the audio is intact; a file found damaged when it is read in full is marked with that error.
 
-Image files named `cover`, `folder` or `front` beside audio are recorded with their hints and digest as sources of artwork. They are not assets and are never witnesses. A scan reads no other kind of file.
+Image files named `cover`, `folder` or `front` beside audio are recorded with their hints and digest as sources of artwork ([metadata.md](metadata.md#artwork)). They are not assets and are never witnesses. A scan reads no other kind of file.
 
 ### Coverage
 
@@ -119,7 +119,7 @@ A file copied and then removed from its old place is indistinguishable from a mo
 
 Playlists, queues, corrections and listening facts refer to tracks, so a track is what has to survive. A track has one or more **representations**: the assets that can play it. An asset represents one track.
 
-A new asset joins an existing track when location and tags single one out, and otherwise starts a track of its own. Its release is the one its directory's files of the same album belong to, with files in numbered disc directories counted in the parent.
+A new asset joins an existing track when location and tags single one out, and otherwise starts a track of its own in a release chosen by [metadata.md](metadata.md#releases).
 
 - **At the same location.** A file that replaced a track's representation joins that track when its technical properties equal the replaced file's, or when its track tags do. This covers a retag in a format without an audio digest and a better copy saved over the old one. A replacement that satisfies neither starts its own track and raises a [review](#review).
 - **In the same directory.** A file joins a track that has, or last had, a representation in that directory with equal track tags. This covers a FLAC placed beside an MP3 or replacing it under a new name, in whichever order the scans saw the two.

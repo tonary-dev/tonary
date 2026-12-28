@@ -34,7 +34,7 @@ Runs alongside M1 and has no user-visible outcome of its own.
 - Map identity-provider groups to the administrator and listener roles through operator configuration, and enforce them on the server for every read and command.
 - Remove the fixed development principal from deployed configurations; the deployment gains its ingress.
 
-**Exit:** two people sign in with their own identities, only an administrator can manage roots and scans, and unauthenticated requests are refused, including for artwork.
+**Exit:** two people sign in with their own identities, only an administrator can start scans and manage the library, and unauthenticated requests are refused, including for artwork.
 
 ## M3 — Local web playback
 
