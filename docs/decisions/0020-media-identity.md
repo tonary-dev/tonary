@@ -32,7 +32,7 @@ The [fixture manifest](../../internal/musicfixture/manifest.go) distinguishes an
 
 ## Consequences
 
-The operator must keep the marker with the source and unique among independently managed trees. Initial scans read the entire collection. Retags and ambiguous copies can require review. Backups must preserve identities, links and decisions (EP-5). This leaves canonical reconciliation and general merge and split policy to DEC-03 and Q-04.
+The operator must keep the marker with the source and unique among independently managed trees. Initial scans and full verification read the entire collection. Checkpoints cost temporary database space proportional to the observations and a fresh directory walk on recovery, but save completed hashing and probing across interruptions. Partial walks make readable files visible while deferring absence and automatic moves. Permanently lost roots require explicit administrative retirement. Retags and ambiguous copies can require review. Backups must preserve identities, links and decisions (EP-5). This leaves canonical reconciliation and general merge and split policy to DEC-03 and Q-04.
 
 ## Revisit when
 
