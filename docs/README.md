@@ -13,6 +13,7 @@ Each fact has one owning document, chosen by what kind of fact it is. The direct
 ### `product/` — direction and plan
 
 - [vision.md](product/vision.md): product vision, audience, experience and scope. Direction.
+- [experience.md](product/experience.md): steers for how Tonary should feel to listen to and to run. Direction, weighed under PP-10.
 - [roadmap.md](product/roadmap.md): deliverables (`M`), their order and the current focus. Plan.
 
 ### `design/` — how Tonary is meant to work
@@ -51,6 +52,7 @@ The documents specify intent and observable behaviour. Schemas, wire formats and
 | What you are writing down | Where it goes |
 | --- | --- |
 | A rule that binds every change, or something the product must do | `north-star.md`, in a pull request of its own |
+| What using or running Tonary should feel like, across areas | `product/experience.md` |
 | A choice between alternatives, or a question nobody has answered | `decisions/`: a register line, and a record when it is expensive to reverse |
 | How an area behaves: its terms, states and invariants | That area's file in `design/` |
 | The meaning of a term | `design/domain.md`, once; other files link to it |

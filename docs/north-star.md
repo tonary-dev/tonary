@@ -8,9 +8,24 @@ People who collect music have already made a deliberate investment in finding, b
 
 ## Changing this document
 
-Everything here binds every change. A design or implementation that needs to break a requirement or principle changes this document first, in an issue and pull request of its own that states what is wrong with the current text and what the change costs. Such a change is reviewed as a risky change. An agent that finds its task in conflict with this document reports the conflict as the result of the task rather than working around either.
+Everything here binds every change, in the way [Weighing what is here](#weighing-what-is-here) sets out. A design or implementation that needs to break a requirement or principle changes this document first, in an issue and pull request of its own that states what is wrong with the current text and what the change costs. Such a change is reviewed as a risky change. An agent that finds its task in conflict with this document reports the conflict as the result of the task rather than working around either.
 
 IDs are never reused or renumbered.
+
+## Weighing what is here
+
+Most of this document states goals, and a goal is weighed. Each principle names something to protect, and a design protects it as far as the harm prevented justifies what that costs the people who listen to and run Tonary (PP-10). Words such as "preserve", "keep" and "must" in a principle say what matters; they do not say that any cost is acceptable to secure it.
+
+Four limits are not weighed, because breaking one cannot be undone or breaks the trust the product rests on.
+
+- Nothing modifies, renames, moves or deletes anything in a source media root (PP-2).
+- Every read, media access and command is authenticated and authorised on the server (PP-8, PP-9).
+- A strict bit-exact request is not served with an altered signal unless the listener is told (PP-6).
+- Secrets are not logged or exposed (EP-7).
+
+Where a goal conflicts with its cost, prefer an outcome that can be corrected afterwards over a safeguard that is paid for every time. A wrong automatic match that is visible and can be undone usually costs less than a step, a wait or a question on every occasion.
+
+Where the trade-off is one a listener or operator would notice, the design states it as a choice with its alternatives and does not settle it silently at the most cautious end.
 
 ## Requirements
 
@@ -67,6 +82,12 @@ Users control storage, metadata policies, recommendation settings and AI provide
 ### PP-9 — The API is the product contract
 
 First-party clients use the application API for product operations. Enforce permissions and domain invariants on the server. UI state and transport-specific details do not define library or playback semantics. Maintain a deliberate API compatibility strategy as external clients appear.
+
+### PP-10 — The user's time and attention count
+
+Effort asked of the listener or operator, time before the product is useful and anything that demands attention are costs. A design that adds a duty, a wait or a decision justifies it by the harm it prevents and by why the system cannot carry it instead.
+
+Ordinary habits should create no work: retagging files, reorganising folders, remounting storage and replacing a file with a better copy are what people with a collection do. Prefer acting on the likely reading and making the result easy to see and undo; ask first only where a wrong guess is costly and cannot be undone. The [experience steers](product/experience.md) say what this looks like in use.
 
 ## Engineering principles
 

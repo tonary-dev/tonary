@@ -36,23 +36,34 @@ These apply EP-1 to EP-3 to day-to-day code.
 - Prefer concrete implementations. Add abstractions when a concrete second use case, runtime boundary or testing need warrants one. A future provider mentioned in the roadmap alone is insufficient.
 - Avoid mandatory external services and large dependencies for isolated convenience. Evaluate build, runtime, licensing, security and operational cost of additions.
 
-## Product invariants to protect
+## Limits and goals
 
-The north star defines these; this index says where each bites in code. Cite the ID when a change or review turns on one.
+The north star says how its principles are weighed: four are limits, and the rest are goals a design serves as far as their cost to the listener and operator is justified (PP-10). Cite the ID when a change or review turns on one.
 
-| Principle | What a change must not do |
+These limits hold whatever they cost.
+
+| Limit | What a change does not do |
 | --- | --- |
-| PP-1 | Make browsing, search, queues or local playback depend on AI or an external metadata service. |
 | PP-2 | Write, rename, move or delete anything in a source music root, or place derived files beside source media. |
-| PP-3 | Collapse artist identity, credited text, musical relationships and browse groups into one another, or treat a path or provider ID as identity. |
-| PP-4 | Apply provider or AI output without the owning domain's validation, provenance and a way to undo it, or override a manual lock. |
-| PP-6 | Let the reported signal path differ from the executed one, or let a strict bit-exact request silently resample, apply gain or change codec. |
-| REQ-11 | Reach the playback engine other than through its API, or give the engine library, queue or user state. |
-| PP-7 | Require discovery, multicast or a shared L2 segment for the native player, or use an address as an identity. |
-| PP-8, PP-9 | Skip server-side authentication or authorisation on any read, media access or command; blur users, administrators and enrolled devices. |
-| EP-4 | Treat an incomplete scan or an unavailable root as proof of deletion; lose identities, corrections, playlists or history on rescan or relocation. |
-| EP-5 | Leave a user decision stored only in a rebuildable index or cache. |
-| EP-7 | Put optional lookups, embeddings or unbounded background work in the playback path; trust file contents, provider metadata, model output or plugin code; log secrets. |
+| PP-8, PP-9 | Skip server-side authentication or authorisation on any read, media access or command. |
+| PP-6 | Let a strict bit-exact request silently resample, apply gain or change codec. |
+| EP-7 | Log or expose secrets. |
+
+The rest are goals. Each row says what a change protects. How far to go is a judgement: weigh the harm prevented against the duty, wait or decision it puts on a person, prefer an outcome that can be corrected over a safeguard paid for every time, and say so in the change when the trade-off is one a listener or operator would notice. The [experience steers](docs/product/experience.md) give the questions to ask.
+
+| Entry | What a change protects |
+| --- | --- |
+| PP-1 | Browsing, search, queues and local playback that work without AI or an external metadata service. |
+| PP-3 | Artist identity, credited text, musical relationships and browse groups kept distinct, and identity that does not rest on a path or provider ID. |
+| PP-4 | The owning domain's validation, provenance and a way to undo for provider or AI output, and manual locks. |
+| PP-6 | A reported signal path that matches the executed one. |
+| REQ-11 | A playback engine reached only through its API, holding no library, queue or user state. |
+| PP-7 | A native player that needs no discovery, multicast or shared L2 segment, and identities that are not addresses. |
+| PP-8, PP-9 | The distinction between users, administrators and enrolled devices. |
+| PP-10 | The listener's and operator's time: no duty, wait or decision that the system could carry itself. |
+| EP-4 | An incomplete scan or unavailable root not read as deletion, and identities, corrections, playlists and history that survive rescan and relocation. |
+| EP-5 | User decisions stored durably and not only in a rebuildable index or cache. |
+| EP-7 | A playback path free of optional lookups, embeddings and unbounded background work, and distrust of file contents, provider metadata, model output and plugin code. |
 
 ## Implementation practice
 
@@ -76,5 +87,6 @@ Before completing a change, ask:
 4. Are durable state, failure, concurrency, privacy and authorisation semantics preserved?
 5. Are observable behaviour and failure cases covered by meaningful tests?
 6. Are changes to contracts, operational requirements or decisions documented in the same change?
+7. What does the change ask of the listener or the operator, and is each duty, wait or decision justified (PP-10)?
 
 When reporting completion, describe the implemented behaviour, the important decisions and trade-offs, what was tested and what remains unresolved. Separate observations from assumptions. Do not claim feature parity, hardware compatibility, fidelity or benchmark improvement without evidence.
