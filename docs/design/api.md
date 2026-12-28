@@ -1,6 +1,6 @@
 # Application API
 
-**Status:** proposed conventions for the application API, and the working basis from M1. They apply PP-9 and DEC-14. The schemas under `proto/` are the reference for individual operations; this document owns what every operation has in common. Sign-in, sessions and roles beyond the fixed principal of M1 belong to the identity design that M2 adds.
+**Status:** proposed conventions for the application API, and the working basis from M1. They apply PP-9 and DEC-14. The schemas under `proto/` are the reference for individual operations; this document owns what every operation has in common. Sign-in, sessions and what each role may do are in [identity.md](identity.md).
 
 ## What this asks of people
 
@@ -24,7 +24,7 @@ Every request, Connect or plain HTTP, passes one piece of middleware that establ
 
 The owning domain decides whether a principal may perform an action, in the operation that performs it. A handler passes the principal on and does not check roles itself, so that another entry point to the same operation cannot skip the check.
 
-Until M2 there is no sign-in. The server then starts only when the operator has named a fixed principal and its role in configuration, and every request is attributed to it through the same middleware. The setting is refused once an identity provider is configured, and the deployment has no ingress while it is in use (DEC-19).
+Until M2 there is no sign-in. The server starts only when the operator has named a fixed principal and its role in configuration, and every request is attributed to it through the same middleware. The setting is refused once an identity provider is configured, and the deployment has no ingress while it is in use (DEC-19). From M2 the principal comes from a browser session ([identity.md](identity.md#where-a-principal-comes-from)).
 
 ## Reads
 

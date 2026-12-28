@@ -25,6 +25,7 @@ Kept true to the code. One file per owning area.
 - [library.md](design/library.md): media roots, scans and their evidence, and the continuity of assets and tracks.
 - [metadata.md](design/metadata.md): how tags become the releases, tracks, artists and artwork that people browse.
 - [api.md](design/api.md): conventions every API operation follows, principals and media access included.
+- [identity.md](design/identity.md): users, sign-in, sign-in sessions, roles and what each role may do.
 - [web.md](design/web.md): the structure of the web client and what every view has in common.
 - [playback.md](design/playback.md): playback control, the engine boundary, fidelity, formats, DSP and transport.
 - [discovery.md](design/discovery.md): listening, discovery, recommendations and AI.
@@ -72,7 +73,7 @@ Status reports, progress summaries, per-task plans, analysis of a single change 
 
 ## Rules for adding or splitting a file
 
-- Add a `design/` file when a deliverable starts work in an area that no existing file owns. Expected next: `identity.md` for users, roles and OIDC. Do not create one ahead of the work.
+- Add a `design/` file when a deliverable starts work in an area that no existing file owns. Do not create one ahead of the work.
 - Split a file when it serves two owning areas or two audiences, not at a line count.
 - Open every document with a status line saying how binding it is and what it owns.
 - List every document in the index above in the same change that adds it.
