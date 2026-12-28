@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# The repository's single verification command. Run it as `nix develop -c ./check`;
+# CI runs exactly this. Add a step here when a new kind of source enters the tree.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+step() { printf '\n== %s\n' "$*"; }
+
+step "nix formatting"
+nixfmt --check flake.nix
+
+step "markdown links"
+# Offline: checks links between files in the repository, not external URLs.
+lychee --offline --no-progress --exclude-path spikes .
+
+step "documentation index"
+# Every document is listed in docs/README.md, and every decision record in the register.
+missing=0
+while IFS= read -r f; do
+  rel="${f#docs/}"
+  [ "$rel" = README.md ] && continue
+  if ! grep -qF "](${rel})" docs/README.md; then
+    printf 'not in docs/README.md: %s\n' "$f"
+    missing=1
+  fi
+done < <(find docs -name '*.md' | sort)
+while IFS= read -r f; do
+  name="$(basename "$f")"
+  if ! grep -qF "](${name})" docs/decisions/README.md; then
+    printf 'decision record not linked from the register: %s\n' "$f"
+    missing=1
+  fi
+done < <(find docs/decisions -name '[0-9]*.md' | sort)
+[ "$missing" -eq 0 ]
+
+step "identifiers"
+# Each ID is defined exactly once, in the document that owns its kind, and every reference resolves.
+defined="$(
+  {
+    grep -ohE '^\| REQ-[0-9]+ ' docs/north-star.md
+    grep -ohE '^\| (DEC|Q)-[0-9]+ ' docs/decisions/README.md
+    grep -ohE '^### (PP|EP)-[0-9]+ ' docs/north-star.md
+    grep -ohE '^#{2,3} M[0-9]+ ' docs/product/roadmap.md
+  } | grep -oE '(REQ|DEC|Q|PP|EP)-[0-9]+|M[0-9]+' | sort
+)"
+duplicates="$(uniq -d <<<"$defined")"
+if [ -n "$duplicates" ]; then
+  printf 'defined more than once:\n%s\n' "$duplicates"
+  exit 1
+fi
+# Answered questions stay mentioned in the register's own history line.
+referenced="$(
+  find . -name '*.md' -not -path './.git/*' -not -path './.jj/*' -not -path './spikes/*/*' -print0 |
+    xargs -0 grep -ohE '\b((REQ|DEC|Q|PP|EP)-[0-9]+|M[0-9]+)\b' | sort -u
+)"
+retired="$(grep -E '^Q-[0-9]+.* (was|were) answered by ' docs/decisions/README.md | grep -oE 'Q-[0-9]+' | sort -u || true)"
+undefined="$(comm -23 <(printf '%s\n' "$referenced") <(printf '%s\n%s\n' "$defined" "$retired" | sort -u))"
+if [ -n "$undefined" ]; then
+  printf 'referenced but not defined:\n%s\n' "$undefined"
+  exit 1
+fi
+
+# go.mod exists before any package does; Go steps start once there is one.
+if [ -n "$(go list ./... 2>/dev/null)" ]; then
+  step "go formatting"
+  unformatted="$(gofmt -l .)"
+  if [ -n "$unformatted" ]; then
+    printf 'gofmt needed:\n%s\n' "$unformatted"
+    exit 1
+  fi
+
+  step "go vet"
+  go vet ./...
+
+  step "go test"
+  go test ./...
+fi
+
+printf '\ncheck passed\n'
