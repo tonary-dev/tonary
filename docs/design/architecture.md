@@ -30,8 +30,8 @@ The diagram shows responsibility and data flow. It does not prescribe which host
 
 | Boundary | Owns | Consumes / exposes |
 | --- | --- | --- |
-| Media inventory | Roots, scan status, locations, asset observations, availability | Read-only filesystem; probe results; asset lookup |
-| Library and reconciliation | Musical identity, credits, source claims, resolved metadata, manual corrections | Asset observations; provider adapters; resolved library views |
+| Media inventory | Roots, scan status, locations, assets and their observations, availability, and which asset a file is | Read-only filesystem; probe results; asset lookup |
+| Library and reconciliation | Tracks and the assets that represent them, releases, artists, credits, source claims, resolved metadata, review, manual corrections | Asset changes reported by media inventory; provider adapters; resolved library views |
 | Curation | Browse groups, saved rules, playlists, user and shared membership | Library queries and stable musical references |
 | Listening history | Observed listen events, attribution, user preferences | Playback events and authenticated user actions |
 | Discovery | Candidate generation, features, recommendation policy and ranking | Authorised library views, history and curation queries |

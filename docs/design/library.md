@@ -1,70 +1,176 @@
 # Library inventory and identity
 
-**Status:** proposed design under [DEC-20](../decisions/0020-media-identity.md). Owns root verification, scan evidence, relocation and the lifetime of [media and musical references](domain.md).
+**Status:** proposed design under [DEC-20](../decisions/0020-media-identity.md). Owns media roots, scans and their evidence, and what keeps an asset and a track the same through changes on disk. [domain.md](domain.md) defines the terms.
 
-## Recognising a source
+## What this asks of people
 
-An administrator assigns each root a random UUID once. Store it in PostgreSQL and configure it alongside the current absolute path. The operator places a regular file named `.media-root` containing that UUID on the source before exposing it read-only. Tonary only reads it (PP-2). The persistent binding pairs the UUID with the configured absolute path. A path change with the same UUID rebinds the root. Between walks, a remount at the same path with the same verified marker preserves the binding. A pod restart alone creates no gap in file availability evidence. Removing configuration makes it unavailable and retains its inventory. A different source gets a fresh UUID even at a familiar path.
+The operator lists the directories that hold music, and that is all the setup there is. Nothing is placed on the storage, scans start by themselves, and a restart, a remount or a reorganised folder needs no action. Moving a root to a different path is the one step that stays with the operator, because the alternative is to guess that a tree at an unfamiliar path is a collection already known.
 
-Reject duplicate IDs and overlapping configured trees. Use one root per independently mounted tree, with no traversal into nested mounts or through symlinks. Open files relative to the verified directory and confine reads to it. A marker in the underlying mountpoint, a separately mounted marker or a clone retaining the UUID defeats the check. The operator keeps it on the same volume as the music and changes it on independent copies. It distinguishes accidental substitutions, and carries no authority to grant access.
+A listener browses new music as soon as its files have been probed, on a first import and afterwards. Playlist entries, corrections and listening facts survive a retag, a rename, a move, a remount and a better copy saved beside or over the old file, without anyone acting. After a large reorganisation the moved music is browsable at once as new music, and playlist entries for it show as missing for a while, until reading the files has shown that they are the same.
 
-Check the marker before walking and again through the configured path before publishing, checking that the path still opens the same directory and mount as the held handle. A missing, unreadable, malformed or mismatched marker, changed binding, mount change during the walk or inaccessible root directory means **unavailable**. Report the reason and suppress access through that binding. Thus a bare empty mountpoint fails even on first use. A complete walk finding only the correct marker means **available with zero files**. This distinction would be lost with a minimum file count or a successful directory open alone.
+An administrator is asked only where the evidence does not single out one reading: an album replaced by different files in a different folder, or several identical files of which only some remain. Each question covers an album, can wait indefinitely and blocks nothing else. Ending Tonary's memory of music that is gone for good is also theirs, because only a person knows that a loss is permanent.
 
-## What a scan establishes
+## Ownership
 
-Media inventory serialises library scans (DEC-10). Stage observations by run, root and exact relative path in application storage. Keep scan progress, completion, root availability and per-file diagnostics separate from the inventory. Bound concurrent reads and buffer sizes, honour cancellation between reads and stop scheduling work on cancellation. A blocked filesystem call can delay completion.
+Media inventory owns roots, locations, assets, their observations and states, scans, and the decision that a file is a particular asset. It is the only code that reads a media root.
 
-| Evidence considered | Use and cost over NFS |
+The library owns tracks, the association of assets with tracks, releases, joins, folds and review. It never reads the filesystem.
+
+Inventory tells the library what changed through one contract that inventory defines: assets published, an observation replaced, an asset gone missing, and a present asset identified as a missing one. The library applies each inside the transaction that records the change, so that an asset is never visible without its track and a fold is never half applied. Neither writes the other's tables.
+
+## Media roots
+
+A media root is one independently mounted, read-only tree, configured by its absolute path ([architecture.md](architecture.md#configuration-operations-and-deployment)). The first time a path is configured, the root gets a random UUID in PostgreSQL, and that identifier is bound to the path from then on. The identifier appears in scan status. To move a root, the operator configures the new path together with that identifier; a new path given alone is a new root. Removing a path from configuration makes its root unavailable and keeps its inventory.
+
+Configuration is rejected when two roots share a path or one lies inside another. Reads are confined to the opened root directory: a scan follows no symlink and crosses into no nested mount, and it reports each one it skipped.
+
+### Recognising a root
+
+A path that opens is not evidence that the collection is there, because an unmounted share leaves an empty directory and a wrong mount leaves someone else's files. A root is therefore recognised from what Tonary already recorded on it, and until it is recognised nothing on it is read as a change.
+
+- A root with no recorded files is trusted as soon as its directory opens. An empty listing then means that no music was found and establishes nothing else. This is the case in which a wrong first mount imports unrelated music.
+- Any other root needs one witness. The first kind costs only a lookup: a media file at a recorded relative path. Failing that, a file anywhere on the root whose bytes match a recorded digest, which admits a wholesale rename; or, once the root has been enumerated, a file that would join a recorded track under [the rule for tracks](#continuity-of-tracks), which admits a collection re-encoded under new names.
+- A root without a witness is **unavailable**, an empty listing included. Its inventory stays as it was, access to its files is withheld, status gives the reason, and the next scan tries again.
+
+Looking for the second and third kinds of witness means reading files on a tree that may be someone else's. A scan reads only files whose length equals a recorded one, stops at the first witness, reads a bounded number per scan, and does not read a file again while its hints are unchanged.
+
+Immediately before anything read from a root is committed, the configured path is opened again and must name the directory the scan held; if it does not, the attempt is discarded for that root.
+
+Requiring a majority of recorded files instead of one witness was rejected because it would report an ordinary large clear-out as an outage. One witness has the opposite cost: a different tree that shares a single path or file with the recorded one passes, its music appears and the recorded files go missing. Restoring the mount and scanning again brings the recorded files back and makes the foreign ones missing, and music that is missing in its entirety is not listed. A root whose last file was removed, or whose every file was replaced by different files in new folders, looks like an outage, and is settled by removing the root, retiring it and configuring the path again.
+
+## Scans
+
+Media inventory runs one scan at a time across all configured roots (DEC-10). A scan starts when the server starts, then at a configured interval that defaults to one hour, and when an administrator asks for one. The interval is a proposal to revisit once a walk of the real collection has been measured (Q-14).
+
+A **quick scan** enumerates every root and reads only files that are new or whose hints changed. A **full verification**, requested by an administrator who suspects a missed change, reads every file again and treats a difference as a changed file. It cannot make a remote filesystem refresh its cache. A request for a quick scan while a scan is running returns the running one; a request for a full verification is refused until the running scan ends.
+
+### Evidence
+
+| Evidence | Use | Cost over NFS |
+| --- | --- | --- |
+| Byte length, modification time and change time | Hints: unchanged hints at an unchanged location let a quick scan keep the recorded observation | One metadata lookup per file |
+| Device and inode | Detecting substitution while one file is being read, and diagnostics. A difference between scans means nothing, because both change across remounts | None beyond the lookup |
+| Probe: codec, sample rate, bit depth, channels, sample count, embedded tags and pictures, with parser version and errors | Browsing, and the technical comparison below | A read of headers and metadata blocks |
+| Whole-file digest: SHA-256 of every byte, with length | Recognising the same file at another location | One sequential read of the file |
+| Audio digest: SHA-256 of the encoded audio with its stream parameters, excluding tags, pictures and padding | Recognising the same audio after a retag | Computed during the same read |
+
+The audio digest of a FLAC file covers every byte after the last metadata block, and is compared together with the codec, sample rate, channel count, bit depth and total samples from its stream header. A checksum stored in the file is never trusted in its place. Other formats get the same evidence as they are ingested: complete frames outside tag blocks for MP3 and ADTS AAC, the audio samples named by the sample tables for MP4, and reassembled packets without the comment packet for Ogg. Where the boundaries of the audio cannot be established, the audio digest is unknown, and unknown never equals anything.
+
+Decoded samples were rejected as the basis for the audio digest because decoding costs far more than hashing and the result still recurs across unrelated releases. Technical properties alone were rejected for asset identity because a different master of the same length has the same properties; they are used below only where the location already points at one track, and as a reason to ask.
+
+Every read is bounded in concurrency and memory, checks for cancellation between reads and yields to playback. Probing and hashing use one opened file, and afterwards confirm that the hints are unchanged and that the path still names the file that was read. A probe reads headers and does not establish that the audio is intact; a file found damaged when it is read in full is marked with that error.
+
+Image files named `cover`, `folder` or `front` beside audio are recorded with their hints and digest as sources of artwork. They are not assets and are never witnesses. A scan reads no other kind of file.
+
+### Coverage
+
+A scan continues past a directory it cannot list and records the uncovered prefix with the reason. Recorded files under that prefix become unavailable, and nothing is taken to be gone from under it. The rest of the root is handled normally. A cancelled or interrupted scan is treated the same way for whatever it did not reach. A prefix with no recorded files under it is reported and has no other effect.
+
+### States
+
+An asset is in one of these states, and they are the words the API and the interface use.
+
+| State | Meaning |
 | --- | --- |
-| Byte length, modification and change times at reported precision | These three hints govern reuse across walks. One metadata comparison per file, potentially a network lookup. Ignore access time. |
-| Device and inode where available | Record with the same metadata for diagnostics and to detect substitution during a read. File numbers can be reused or change on remount. Differences alone never invalidate a published observation or checkpoint across walks. |
-| Length and SHA-256 of all file bytes, including tags, with algorithm recorded | Evidence of byte equality. One full sequential read for hashing each new or changed file, up to the whole collection on import. Compute locally with bounded memory. |
-| Probe version, technical fields, tags and errors with source and observation time | Evidence for browsing and review. Header reads can be cheap, validation may require a full pass. |
-| Decoded sample hash and acoustic fingerprint | Neither computed nor stored for matching. Decoding adds CPU and requires reading the encoded audio. Equal samples survive some retags but also occur on unrelated releases. |
+| Present | Its file was at its location in the last scan that covered it. A present asset whose digests are not yet known is also **awaiting verification** |
+| Unreadable | Its file is there and the last attempt to read it failed or was overtaken by a change. Its recorded observation stands, and the next scan reads it again |
+| Unavailable | Its root is unavailable or its directory could not be listed. Nothing is known about the file now |
+| Missing | A complete enumeration of its recognised root, covering its location, did not find it, or found other content there |
 
-Reuse a successful observation only at a continuously present location with unchanged hints, binding and observation algorithms. Recheck bytes after a gap, rebind, failed read or hint change and on an administrator-requested full verification. A quick scan can miss a replacement preserving all hints or hidden by NFS caching. It continues the prior observation and supplies no new proof of equality. Full verification bypasses hint reuse. Never infer a move from hints.
+A track is **playable** when a representation is present, **missing** when all its representations are missing, and **unavailable** otherwise. A release whose tracks are all missing is not listed for browsing; it is still reached by anything that refers to it, and by an administrator. Unavailable music stays listed and marked, so that an outage is never mistaken for an emptied library.
 
-Read and probe the same opened regular file. After reading, recheck the hints and confirm that the path still names the opened file, comparing device and inode where available. A short read, I/O error or detected concurrent change leaves that location unresolved and unavailable for matching or playback. Retain its prior association and block automatic moves for that digest until resolved. Retry on a subsequent scan. A stable but corrupt file is present with its digest and probe error. Keep usable fields and isolate invalid tags. A parse failure need not invalidate enumeration.
+### Publishing what a scan finds
 
-## Resuming and publishing a scan
+A file at a location with no recorded asset is probed and committed at once, in small batches and a directory at a time, with a new asset identifier, its track and its place in a release. It is browsable from that moment and awaiting verification. This holds for a first import, a resumed one, a new album and a root added later.
 
-Checkpoint completed file observations in PostgreSQL in bounded batches, including digests, probe results, hints, binding and algorithm versions. Cancellation or a crash leaves those checkpoints private and the published inventory unchanged. Resume the same run by verifying roots and walking again from the beginning. Rebuild coverage from that walk alone. Reuse a checkpoint only for a file seen again at the same location with the same verified binding, byte length, modification time, change time and algorithm versions. As on a quick scan, a change in mount ID, device or inode alone between attempts requires no reread. Reread unfinished or changed files and invalidate checkpoints on lost verification or rebind. Discard checkpoints on publication or when superseding a run. This trades staging space and another metadata walk for avoiding repeated reads of the collection.
+A file whose hints changed is read in full before anything about it is concluded, and until then its asset keeps its recorded observation. The changed files of one scan are read first and interpreted together.
 
-An administrator can request a new full verification of all configured roots through the API. Reject a competing start while a scan is active. A new verification reads every file afresh, including files with unchanged hints. Only completed reads from that very verification qualify as checkpoints on resume. Report mode, progress, incomplete coverage and errors through scan status. This verifies the bytes the filesystem returns and cannot force a remote cache refresh.
+An asset is marked missing when the enumeration of its root is complete.
 
-If a child directory cannot be listed, continue with its siblings. Record the uncovered prefix and reason, including for a nested mount that could hide previous files. Mark the walk partial. Publish positive file observations even on first import, but keep unseen locations on that root unresolved with their prior identities intact. Suppress access there until verified again. Infer no absence from a partial walk and allow no automatic relocation involving that root. A verified replacement at an observed path is positive evidence of displacement. Lost root verification instead withholds all observations from that root.
+Reading the remaining files in full follows in the background and fills in their digests. Files that could settle something are read first: changed files, then new files while any asset is missing. A digest attaches only to the observation it was computed from; if the file changed meanwhile, the result is discarded and the next scan sees a changed file. Completed reads survive a restart.
 
-After the walk, publish eligible observations across roots in one transaction after checking configuration is still current. Keep filesystem I/O outside the transaction. A failed commit exposes no partial moves. Repeat scans reuse unchanged observations, errors, links and candidates without timestamp churn in library data. Run progress can change independently.
+Publishing before the bytes are known means that a moved file is first shown as new music, while what referred to it shows as missing. When its digests arrive, the two are recognised as one under the rules below and [folded](#folding). Holding new files back until they were hashed was rejected: it would never give a moved file a second identity, and it would keep a first import, a second root and every new album hidden for as long as their bytes take to read.
 
-## Matching across the library
+Scan status reports, for each root, whether it is recognised and why not, its uncovered prefixes, and counts of files found, awaiting verification, unreadable and missing, with the error for each file that failed (REQ-10).
 
-Allocate an opaque asset ID per independently observed file occurrence, including separate copies and hard links. Keep location history. Only one asset occupies a location at a time. Resolve the complete batch against the previous inventory before allocating new IDs, independent of root or directory order.
+## Continuity of assets
 
-1. Continue the current asset at the same root ID and relative path for a reused observation or equal verified bytes. A different digest ends that occupancy even if the inode survived. Treat the displaced asset as absent there and the replacement as an incoming file. This also handles two files exchanging names.
-2. Mark an old location missing only on confirmed absence or displacement. For each length and digest compare **all** nonpurged previous assets, including missing and offline ones, with all resulting occurrences across roots. Restore or move the old ID automatically only for one previous asset and one incoming occurrence with freshly verified bytes, when the prior location is confirmed vacant of that asset or this is its verified return there. Require complete current coverage of the source and destination. An unresolved prior occupant cannot be displaced by inference.
-3. Keep existing copies in place. A return after confirmed absence follows the same uniqueness rule even at the former path. Give every remaining incoming occurrence its own ID. A still-present original and a new copy are distinct. With two old copies and one renamed, even a single unmatched pair goes to review. An offline source and a matching arrival elsewhere also stay distinct. A later scan cannot silently combine already assigned IDs.
+An asset is one file occurrence with its own opaque identifier; a copy, even a hard link, is another asset. Whether a file is a recorded asset is decided on evidence about bytes or audio and never on a name.
 
-A unique copy followed by removal of the original between scans is indistinguishable from a move. Treat it as continuity, retaining the old and new locations and matching reason. No walk provides a snapshot across changing exports. Reconcile subsequent observations using the same rules.
+At a recorded location:
 
-Record review candidates for ambiguous digest matches, a changed file at the old path, and missing assets with the same nonempty album, disc, position and title tags as an arrival. Compare literal values and require one value per field. Group by evidence to avoid storing every pair of duplicates. Show the competing IDs, locations, availability, versions, matching and conflicting evidence and reason. A rename plus retag without common evidence can remain unrelated. Neither a similar name nor an external identifier transfers state.
+1. **Same bytes.** Unchanged hints, or an equal whole-file digest after a reread. Nothing changes.
+2. **Same audio.** Changed bytes with an equal audio digest: a retag. The asset keeps its identifier, and its observation is replaced.
 
-## Release tracks and references
+Otherwise the file there is a new asset, and the recorded one is missing.
 
-Library reconciliation assigns a durable opaque track ID on first usable import of each distinct asset, with a persistent association to its provisional release and observed disc and position. For initial grouping use matching unambiguous album, album artist and date tags within one directory, taking the parent for numbered `Disc N` directories with a matching disc tag. Keep uncertain groups separate, using a provisional single-item release when evidence is absent or contradictory. Allocate release IDs once. Grouping hints apply only on initial assignment. Equal positions can coexist and sort by track ID within the same disc and position. Missing numbers sort last. Never derive IDs from those fields.
+Between a missing asset and a present one that was first seen after the missing one was last seen:
 
-Rescans follow the stored asset association, including after a move. Correcting a title, order or release assignment preserves the track ID and manual locks. The same recording on an album and compilation gets distinct tracks. A track can have several explicitly associated representations. Keep each playlist or queue occurrence's track ID and optional asset preference, and the actual track, release and asset IDs on listening facts. Inventory never rewrites those records (EP-1, EP-5).
+3. **Same bytes.** They share a whole-file digest: a move, within a root or across roots.
+4. **Same audio.** They share an audio digest, and the present file's bytes equal those of no other recorded asset: a move and a retag together, as a tagger that renames files produces. The condition keeps a copy of a file that is still in place from being taken for a different file that left.
 
-An administrator can reject a candidate or confirm an additional representation for the old track. Confirmation adds an explicit track-to-asset link, retaining both original identities and any references already made to the new track. It neither merges tracks nor overwrites metadata. Allow withdrawal of that link. Persist decisions with actor, evidence versions and reason, suppress repeated proposals for unchanged rejected evidence and refuse stale decisions. Keep these operations and purge behind server-side administrator checks (PP-8, PP-9).
+In both cases the present asset is the missing one, and the missing one is folded into it. The comparison is made whenever either side changes: when a present asset's digests arrive and when an asset goes missing. It therefore does not matter in which order scans saw the two, or that a root was unavailable in between. An asset that was present alongside the missing one is a copy and claims nothing. When more than one missing asset or more than one later arrival shares the evidence, nothing is folded automatically, unless the missing assets represent the same track, in which case any pairing gives the same result.
 
-Missing assets remain eligible for return indefinitely. Resolve through available linked representations only. Keep unresolved entries visible and history intact. Two explicit administrator actions can end matching eligibility.
+An asset that is unavailable or unreadable is not missing and is never taken to have moved. An asset whose digests were not yet known when its file changed or vanished cannot be recognised under rules 2 to 4; its track can still continue under the rules that follow.
 
-- Purge one missing asset after a complete scan of its available source confirms absence. Refuse offline, unresolved or returned assets.
-- Permanently retire a root after the operator removes it from configuration, even if the volume was destroyed. Require separate confirmation of its UUID and inventory revision. Removal or an outage alone never retires anything. Retire only assets whose latest location belongs to that root, including offline and missing assets. Preserve assets already moved elsewhere. Retain the retired root ID and refuse its reuse.
+A file copied and then removed from its old place is indistinguishable from a move, and is treated as one.
 
-Serialise review, purge and retirement with scans and configuration changes. Recheck eligibility and revision in the transaction, reject stale requests and invalidate affected checkpoints. For either retirement path, exclude retired assets from matching, candidates and playable inventory, and discard rebuildable caches. Retain permanent tombstones with IDs, last identification evidence, track links and audit provenance. Preserve corrections, locks, playlist order, preferences and private history. Rediscovery cannot reclaim a retired ID. Neither action touches source files.
+## Continuity of tracks
 
-## Implementation references
+Playlists, queues, corrections and listening facts refer to tracks, so a track is what has to survive. A track has one or more **representations**: the assets that can play it. An asset represents one track.
 
-[Scan and persist the inventory (#8)](https://github.com/tonary-dev/tonary/issues/8) uses the [generated fixture (#5)](https://github.com/tonary-dev/tonary/issues/5) and [PostgreSQL migrations (#7)](https://github.com/tonary-dev/tonary/issues/7). [Library reads (#9)](https://github.com/tonary-dev/tonary/issues/9) expose the stable IDs and root status.
+A new asset joins an existing track when location and tags single one out, and otherwise starts a track of its own. Its release is the one its directory's files of the same album belong to, with files in numbered disc directories counted in the parent.
 
-The scanner in #8 owns checkpoint recovery and partial coverage. The administrator operation **Request full verification of media roots** (`verify-media-roots`) combines that scanner with the principal and status surface from #9.
+- **At the same location.** A file that replaced a track's representation joins that track when its technical properties equal the replaced file's, or when its track tags do. This covers a retag in a format without an audio digest and a better copy saved over the old one. A replacement that satisfies neither starts its own track and raises a [review](#review).
+- **In the same directory.** A file joins a track that has, or last had, a representation in that directory with equal track tags. This covers a FLAC placed beside an MP3 or replacing it under a new name, in whichever order the scans saw the two.
+
+The **technical properties** are codec, sample rate, bit depth, channels and sample count, and they are equal only when the probe established each of them exactly. The **track tags** are album, disc number, track number, title and artist. Album and title must be present with one value each, numbers are compared as numbers with absent equal to absent, and text is compared exactly after Unicode normalisation and trimming. If more than one track qualifies, the file joins none.
+
+Joining a track is a guess that is cheap to be wrong about. It can make a playlist entry play another rendition of the same title, so each join is recorded with its reason and evidence, shown on the track, and reversible: an administrator can separate a representation into a track of its own, and a separated file is never joined again automatically. Matching on tags across directories was rejected for automatic use because the other folder is as likely to hold another edition.
+
+Evidence about bytes outranks a join. When an asset that joined one track is later recognised as a missing asset of another, the missing asset's track is folded into the track the asset joined.
+
+A track's identifier never derives from its tags or position, and correcting them leaves it unchanged. A listening fact records the track, release and asset that actually played, and a playlist or queue entry records its track with an optional preferred representation. Media inventory never rewrites either (EP-1, EP-5). Until playback defines how a representation is chosen (M3), a track displays the properties of its lossless representation where it has one, and otherwise of the one recorded first.
+
+A track that is unavailable or missing stays where a playlist or album lists it, marked, and does not stop the rest from playing.
+
+## Folding
+
+A fold records that something whose files are gone and something present are the same. It is the one mechanism by which identities are brought together, whether the evidence was bytes, audio or an administrator's answer.
+
+The gone asset becomes an alias of the present asset, and its track an alias of the present asset's track. A release whose tracks have all been folded becomes an alias of the release most of them went to. An alias stays valid for ever and resolves to what it was folded into, as an identifier does after a merge in [MusicBrainz](https://musicbrainz.org/doc/Merging_Recordings), so nothing that was stored or bookmarked breaks.
+
+What people attached to the folded track and release, their playlist entries, listening facts, corrections and locks, is reached through the survivor. Where both carry a correction to the same field, the survivor's stands and the other is kept with the fold.
+
+Every fold records its evidence and whether a rule or a person made it. An administrator can withdraw one, which restores what was folded as it was; a withdrawn pair is not folded again automatically.
+
+Keeping the older identifier as the survivor was rejected because the present track is the one whose files, release and position are right now, and it may be an established track with a life of its own.
+
+## Review
+
+A review candidate pairs a missing track with a present asset of another track when the two share a whole-file digest, an audio digest, or the album, disc number, track number and title. Exactly equal technical properties also count, for a present asset first seen after the missing one was last seen; among files that coexisted they are too common to mean anything. A file that replaced a representation at its location without joining its track is a candidate for that track whatever it shares. Candidates are raised when either side changes, so the order of scans does not decide whether one appears. A track that is only unavailable raises none.
+
+Candidates are grouped by the release of the missing tracks, and show the locations, states and evidence on both sides, in agreement and in conflict. An administrator confirms or rejects a group in one action, with exceptions for single tracks. Confirming folds each missing track into the track of the present asset. A rejection is remembered while its evidence is unchanged. A candidate lapses when its track is playable again or the present asset has gone.
+
+Every decision records its actor, reason and the versions of the evidence it was made on, is refused if that evidence has since changed, and requires the administrator role on the server (PP-8, PP-9). Nobody has to answer: an unanswered candidate leaves the old track missing and the new one playable.
+
+## Ending eligibility
+
+A missing asset stays eligible to return indefinitely, at its old location or another. Two administrator actions end that, and neither touches a source file.
+
+- **Purge** missing assets, one or a release's worth at a time. An asset that is unavailable, unreadable or present again is refused.
+- **Retire** a root that the operator removed from configuration, whether or not its storage still exists. The request names the root's identifier and its inventory revision. Every asset whose latest location is on that root is retired, and assets that already moved elsewhere are kept. A retired identifier is never reused, and removing a root or losing its mount never retires anything by itself.
+
+Purged and retired assets leave matching, review and playable inventory, and their rebuildable derivations are discarded. Their identifiers, last evidence, track associations and the decision stay as tombstones. Tracks left without an asset are not listed; they, their corrections, playlist entries, preferences and private history are kept, and a playlist entry for one shows what it was. A file found again later is a new asset.
+
+Neither action is needed for the library to look right, since music that is missing in its entirety is already not listed. Review decisions, purge and retirement are serialised with scans and with changes to configuration, and each rechecks its conditions in its transaction.
+
+## Accepted limits
+
+- A file replaced by one with identical length and timestamps escapes a quick scan, as does a change hidden by a filesystem cache. Full verification reads the bytes again.
+- Between the probe of a moved file and the arrival of its digests, the music is new and what referred to it is missing. Anything a person does to the new entry in that time is kept by the fold.
+- A file that is moved, retagged and re-encoded in one step shares no digest with what it was. It appears as new music, and a review is raised only where tags or exact technical properties still agree.
+- Re-encoding changes the audio digest. A re-encoded file keeps its track through the location and directory rules and is a new asset.
+- An album replaced by different files in a different folder is a review, not an automatic change.
+- When an edition is deleted while another stays, the deleted edition's tracks are missing and a review offers the remaining edition. Nothing falls back to another edition by itself before recordings are identified (Q-04).
+- A first import and a full verification read the whole collection once. What that costs on the operator's collection is unmeasured (Q-14).
