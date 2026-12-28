@@ -9,7 +9,8 @@
 | Library | The media roots an installation serves and the canonical state derived from them. An installation has one library (DEC-15). |
 | Media root | An operator-configured, read-only source and its identity independent of the mount path. |
 | Media location | A path within a media root and its current accessibility. |
-| Media asset | An identified representation of audio with technical properties and associated evidence. |
+| Media asset | One file occurrence, identified independently of its path, with technical properties and associated evidence. |
+| Representation | A media asset associated with a track as a file that can play it. A track can have several. |
 | Track | A positioned item on a particular release, with its title and credits. |
 | Recording | A particular recorded performance or mix, potentially appearing on multiple releases. |
 | Release | A specific issued edition of a body of music, with its track sequence, media and edition metadata. |
@@ -30,9 +31,9 @@ MusicBrainz's entity model is a useful reference for recordings, works, releases
 
 ## Media observations and scanning
 
-A scan observes a media root and its contents. Keep the root's availability and scan completion status separate from individual media availability. A failed or incomplete scan must not be treated as evidence that unobserved files were deleted. Unmounting NFS must not turn an empty underlying mountpoint into an authoritative empty library. Use an explicit root availability check or operator-configured sentinel where needed and design for interrupted enumeration.
+A scan observes a media root and its contents. Keep the root's availability and scan completion status separate from individual media availability. A failed or incomplete scan must not be treated as evidence that unobserved files were deleted. Unmounting NFS must not turn an empty underlying mountpoint into an authoritative empty library. A root is recognised from the inventory already recorded on it, and an interrupted enumeration establishes no absence (DEC-20).
 
-Media probes gather technical properties, embedded tags, artwork and optional identity evidence. Record source, observed version, time and relevant parser information. Cheap change detection may use size, timestamps and file identity; these are hints. File hashes can identify byte-identical content, while decoded-audio hashes or fingerprints serve different purposes. None alone proves that two musical editions are interchangeable. [Library inventory](library.md) specifies root verification, hashing, matching and the lifetime of references (DEC-20).
+Media probes gather technical properties, embedded tags, artwork and optional identity evidence. Record source, observed version, time and relevant parser information. Cheap change detection may use size, timestamps and file identity; these are hints. File hashes can identify byte-identical content, while decoded-audio hashes or fingerprints serve different purposes. None alone proves that two musical editions are interchangeable. [Library inventory](library.md) specifies root recognition, hashing, matching and the lifetime of references (DEC-20).
 
 Relocations should preserve user state when identity is established. Ambiguous matches become reviewable candidates. A missing asset remains known and may become available again. Purging unavailable entries is an explicit administrative operation with defined effects on references and history.
 
