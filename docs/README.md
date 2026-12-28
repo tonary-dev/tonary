@@ -1,5 +1,7 @@
 # Documentation
 
+**Status:** repository documentation guide. Owns the index and rules for writing and interpreting documents.
+
 Each fact has one owning document, chosen by what kind of fact it is. The directory tells you how much weight a file carries.
 
 ## Index
@@ -19,6 +21,7 @@ Kept true to the code. One file per owning area.
 
 - [architecture.md](design/architecture.md): ownership boundaries, runtime, API, persistence, security and deployment.
 - [domain.md](design/domain.md): the glossary and the semantics of library, people and playback entities.
+- [library.md](design/library.md): root verification, scan evidence, relocation and durable media references.
 - [playback.md](design/playback.md): playback control, the engine boundary, fidelity, formats, DSP and transport.
 - [discovery.md](design/discovery.md): listening, discovery, recommendations and AI.
 
@@ -26,6 +29,7 @@ Kept true to the code. One file per owning area.
 
 - [README.md](decisions/README.md): the register of decisions (`DEC`) and open questions (`Q`) with their status.
 - [0000-template.md](decisions/0000-template.md): the template for a decision record.
+- [0020-media-identity.md](decisions/0020-media-identity.md): rationale for durable media and track identities.
 
 ### `spikes/` — evidence
 
@@ -63,7 +67,7 @@ Status reports, progress summaries, per-task plans, analysis of a single change 
 
 ## Rules for adding or splitting a file
 
-- Add a `design/` file when a deliverable starts work in an area that no existing file owns. Expected next: `library.md` for scanning, identity and reconciliation, `identity.md` for users, roles and OIDC, and `api.md` for API conventions. Do not create one ahead of the work.
+- Add a `design/` file when a deliverable starts work in an area that no existing file owns. Expected next: `identity.md` for users, roles and OIDC, and `api.md` for API conventions. Do not create one ahead of the work.
 - Split a file when it serves two owning areas or two audiences, not at a line count.
 - Open every document with a status line saying how binding it is and what it owns.
 - List every document in the index above in the same change that adds it.
