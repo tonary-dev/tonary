@@ -21,6 +21,20 @@ step "markdown links"
 # Offline: checks links between files in the repository, not external URLs.
 lychee --offline --no-progress --exclude-path web/node_modules .
 
+step "Kindling supplements"
+# The role index links every installed file. Also catch empty or indirect
+# instructions that a working Markdown link alone would accept.
+for role in kindling/roles/*.md; do
+  if [ ! -f "$role" ] || [ -L "$role" ] || ! grep -q '[^[:space:]]' "$role"; then
+    printf 'expected a non-empty role file: %s\n' "$role"
+    exit 1
+  fi
+  if ! grep -qF "](${role#kindling/})" kindling/README.md; then
+    printf 'not in kindling/README.md: %s\n' "$role"
+    exit 1
+  fi
+done
+
 step "documentation index"
 # Every document is listed in docs/README.md, and every decision record in the register.
 missing=0
