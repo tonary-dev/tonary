@@ -22,7 +22,7 @@ These experiments run alongside delivery. Each has a named decision and a stoppi
 | --- | --- |
 | Can a new feature reach the application quickly and reliably? | Run a small synthetic scenario through the production composition and measure the full check twice with warm dependencies. Establish a baseline before multiplying fixtures or processes. |
 | How does the server stack handle a first persistent feature? | Use DEC-02 and DEC-14 for one indexed album, an authenticated read and a cancelled scan. Record the cost of adding a state and checking the change. Revisit the stack only if the evidence warrants it. |
-| What can be recovered after an upgrade? | Settle Q-03 before the first schema. Exercise a populated upgrade, failed migration and restore before keeping personal data. |
+| What can be recovered after an upgrade? | Exercise DEC-38 with a populated upgrade, failed migration and restore before keeping personal data. |
 | Can both transport candidates deliver what matters? | Start Q-06 to Q-08 with the same two short lossless tracks, an explicit routed address and a changed or interrupted output. Compare Sendspin and OAAT on the same evidence before fixing the engine contract. |
 | What must a queue know about an output? | Rehearse an edit during preloading, a lost reply and reconnect with the two prototypes before freezing M3 progression. Establish the command, state and cancellation facts each needs. |
 | What will break as other features arrive? | Trace a second controller, an unassigned room listener, a corrected track with two encodings and a processed output through the proposed ownership boundaries. Settle only decisions that change the next slice. |

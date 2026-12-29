@@ -59,13 +59,13 @@ Requirements and principles change only through the north star's own process. De
 | DEC-35 | Proposed | Use an [inline version selector](../design/web.md#album-experience) with configurable metadata fields. Inspecting a version, playing it once and saving a preference are separate actions. | Keep ordinary play to one action. A change of presentation leaves the underlying choices intact. |
 | DEC-36 | Proposed | [Link recordings across releases and save release tracks in playlists](0036-recording-identity.md). A track can play before its recording is known. | A corrected link can improve discovery without changing what a listener saved. Check an album, a remaster and a compilation through removal and restore. |
 | DEC-37 | Proposed | [Keep source observations and interpret them through versioned mappings](0037-metadata-fields.md). Separate typed core properties, extensible descriptive fields and private classifications. | A new interpretation can make existing music easier to find without a rescan. Verify reinterpretation and undo with an offline root. |
+| DEC-38 | Proposed | [Upgrade PostgreSQL at server startup](0038-database-upgrades.md) from an exact prefix of one embedded history, accepting only listed script variants for each revision. Commit each step with its receipt and serve only at the binary's complete version. | A stopped upgrade can resume without guessing which changes took effect. Exercise independent contributions, a populated failure and restart, refusal by an older reader and recovery without cached data. |
 
 ## Open questions
 
 | ID | Area | Question / decision criterion |
 | --- | --- | --- |
 | Q-01 | Name | Confirm the public name and domain. Until then `tonary` is used for the module path, binaries, Protobuf package and image, and stays out of persisted identifiers and stored data so that a rename remains mechanical. |
-| Q-03 | Storage | Choose the migration strategy. DEC-20 covers media identity and DEC-21 the storage layout. |
 | Q-04 | Library | Decide merge/split semantics, how an artist follows a rename, what evidence establishes recording and release group membership, provider policies and manual override granularity. DEC-36 specifies what a recording link means. |
 | Q-05 | Browse groups | Select public terminology, default memberships, shared versus personal rules and visual interaction. |
 | Q-06 | Audio engine | Compare language, libraries, resource use, deployment cost, buffering and format coverage in the M0 experiments. |
@@ -81,6 +81,8 @@ Requirements and principles change only through the north star's own process. De
 | Q-17 | Transitions | Establish the last point at which an edit can withdraw a prepared transition and the observable result after that point. Compare both prototypes before fixing M3. |
 
 Q-02 and Q-15 were answered by DEC-14 and DEC-15.
+
+Q-03 was answered by DEC-20, DEC-21 and DEC-38.
 
 Q-18 was answered by DEC-35.
 
