@@ -18,6 +18,7 @@ The [application structure](docs/design/architecture.md#application-structure) g
 | `cmd/<binary>/` | Go process entry points and lifecycle |
 | `internal/server/` | Server assembly shared by the executable and application tests |
 | `internal/<domain>/` | Server domain code, one package tree per owning boundary in [architecture.md](docs/design/architecture.md) |
+| `experiments/` | Disposable experiments and their shared trial inputs, outside the production dependency graph |
 | `web/` | React web client (DEC-09) |
 | [`kindling/roles/`](kindling/README.md) | Tonary’s instruction supplements and how to install a reviewed revision |
 | `flake.nix`, `scripts/` | Development shell, the repository's commands and their shared cache setup |
