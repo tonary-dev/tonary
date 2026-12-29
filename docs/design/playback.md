@@ -1,6 +1,6 @@
 # Playback and audio infrastructure
 
-**Status:** direction for the playback work in the [roadmap](../product/roadmap.md): M3 for sessions, queues and browser playback, M5 for the engine and endpoints. The fidelity contract and the routed-network rules restate binding principles (PP-6, PP-7); policies, processing stages and endpoint approaches are proposals or later-milestone scope, and DSP, plugins and synchronisation belong to later work (M9).
+**Status:** direction for the engine and endpoint work in the [roadmap](../product/roadmap.md), chiefly M5. Sessions, queues and browser playback (M3) are designed in [sessions.md](sessions.md). The fidelity contract and the routed-network rules restate binding principles (PP-6, PP-7); policies, processing stages and endpoint approaches are proposals or later-milestone scope, and DSP, plugins and synchronisation belong to later work (M9).
 
 ## Goals
 
@@ -8,11 +8,9 @@ Reliable, predictable playback with explicit control over signal fidelity, audio
 
 ## Playback control
 
-The playback coordinator owns queue execution and the lifecycle of playback sessions. Each session has a stable identity, queue revision, current item, target zone and requested policy. Separate desired actions from confirmed endpoint state. A successful command submission does not prove that audio is playing.
+Playback control owns zones, sessions, queues and policy, and decides what should play. [sessions.md](sessions.md) specifies it, with the browser as the first kind of zone: intent kept apart from reported state, generations that fence stale reports, queue edits that compose, and what happens across restarts.
 
-Define explicit transitions for preparing, playing, paused, seeking, stopping, failed and completed states, as required by the chosen protocol. Prevent stale acknowledgements or audio frames from an earlier seek, track or session from altering current state. Session generations or equivalent fencing are candidates. Mutating operations should have defined retry and concurrency semantics, including queue editing from multiple clients.
-
-Persist useful playback intent and queue state. Specify what happens across server or player restarts. Do not unexpectedly resume audio at an unsafe volume or assume a previous hardware state is still valid. Treat endpoint disappearance, loss of source media and capability changes as recoverable or terminal failures under explicit policies.
+An engine joins those sessions and queues unchanged. What it adds is the requested fidelity policy on a session, and hardware state that playback control must not assume: after a restart nothing resumes at an unsafe volume or on the belief that an output is as it was left. Endpoint disappearance, loss of source media and capability changes are recoverable or terminal failures under explicit policies.
 
 ## Playback engine boundary
 

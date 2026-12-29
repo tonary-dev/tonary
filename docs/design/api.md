@@ -56,10 +56,16 @@ A message says what was affected and why in terms a person can act on. It never 
 
 ## Change over time
 
-Scan progress in M1 is read by polling a status operation. The snapshot-and-events mechanism described in [architecture.md](architecture.md#application-api) is designed with playback in M3, where state changes faster than a client can reasonably poll, and scan status moves to it then.
+Scan progress in M1 is read by polling a status operation. From M3, state that changes while a client watches is followed through a server stream, and scan status moves to one then.
+
+A stream carries the latest state of one small resource, never a log of changes for the client to apply in order (DEC-27). Its first message is the current state, and each later message replaces the one before. A client that reconnects after any interruption therefore needs only the next message, and the server may drop intermediate states when it falls behind. A collection too large to resend, such as a queue, is represented in the stream by its revision and read through a paged operation when the revision changes.
+
+Streams are announced inside the server after the transaction that made the change commits. One active server (DEC-10) needs nothing more.
+
+A stream is authorised when it opens and again while it runs, and is closed when the principal it was opened for no longer stands ([identity.md](identity.md#where-a-principal-comes-from)).
 
 ## Media and artwork
 
-Artwork, and audio from M3, are served by plain HTTP `GET` under their own path prefix, because browsers fetch images and media with their own machinery. These requests pass the same middleware and the same authorisation as any operation.
+Artwork, and audio from M3 ([sessions.md](sessions.md#audio-for-a-browser)), are served by plain HTTP `GET` under their own path prefix, because browsers fetch images and media with their own machinery. These requests pass the same middleware and the same authorisation as any operation.
 
 A resource is named by an identifier the API returned and by a rendition chosen from a fixed set. Nothing in the URL is interpreted as a path. An artwork rendition never changes under its URL, since the URL names the digest of its source, and is served as immutable and private to the signed-in browser.

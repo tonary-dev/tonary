@@ -27,7 +27,9 @@ Kept true to the code. One file per owning area.
 - [api.md](design/api.md): conventions every API operation follows, principals and media access included.
 - [identity.md](design/identity.md): users, sign-in, sign-in sessions, roles and what each role may do.
 - [web.md](design/web.md): the structure of the web client and what every view has in common.
-- [playback.md](design/playback.md): playback control, the engine boundary, fidelity, formats, DSP and transport.
+- [sessions.md](design/sessions.md): zones, sessions, queues and how a browser plays.
+- [history.md](design/history.md): what is remembered of what a person played, and who may read it.
+- [playback.md](design/playback.md): the engine boundary, fidelity, formats, DSP and transport.
 - [discovery.md](design/discovery.md): listening, discovery, recommendations and AI.
 
 ### `decisions/` — why it is that way

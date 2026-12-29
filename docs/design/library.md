@@ -44,6 +44,8 @@ Media inventory runs one scan at a time across all configured roots (DEC-10). A 
 
 A **quick scan** enumerates every root and reads only files that are new or whose hints changed. A **full verification**, requested by an administrator who suspects a missed change, reads every file again and treats a difference as a changed file. It cannot make a remote filesystem refresh its cache. A request for a quick scan while a scan is running returns the running one; a request for a full verification is refused until the running scan ends.
 
+Outside any scan, media inventory reads a single file at once when that file is asked for and its hints no longer match what was recorded ([sessions.md](sessions.md#audio-for-a-browser)), and applies the same rules to it as a scan would.
+
 ### Evidence
 
 | Evidence | Use | Cost over NFS |
