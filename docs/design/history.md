@@ -8,7 +8,7 @@ Nothing. A listener plays music and finds afterwards what they played, when, and
 
 ## Plays
 
-History is a record of **plays**. A play is one stretch of a zone playing one queue entry, from when it starts to sound until it ends or the player leaves it. Playing a track twice is two plays, and so is returning to an entry after playing another, or resuming one after the page was reloaded. A zone has at most one play open.
+A play is a reported interval for one occurrence on one zone. Record the source of the observation and what the reporter could establish. Acknowledging a command or prefetching bytes never creates a play. Returning to an entry begins another play.
 
 | Recorded | Meaning |
 | --- | --- |
@@ -16,7 +16,7 @@ History is a record of **plays**. A play is one stretch of a zone playing one qu
 | What | The queue entry, and the track, release and asset that actually played |
 | When | The time the play began and the time of its last report |
 | From where to where | The position in the track at which it began and the furthest position it reached |
-| How much | The audible time: how long sound was produced, leaving out pauses and buffering. Replaying a passage counts again, so it can exceed the length of the track |
+| How much | Reported playback time, excluding known buffering and pauses. Distinguish progress reported by a browser from samples submitted by a player. Neither proves that someone heard the music. |
 | Of how much | The duration of the asset, where the probe established it |
 | How it ended | Reached the end, the listener moved on, playback stopped, it failed, or unknown |
 
@@ -26,20 +26,20 @@ The track, release and asset are recorded as the identifiers that were current w
 
 ## Recording
 
-A player gives each play an identifier of its own when it starts, and reports the play repeatedly with its figures so far: every few seconds, at each transition, and when the page is closed. The server keeps one record per identifier and takes the greatest audible time and furthest position reported, so a report that is repeated, delayed or out of order changes nothing.
+The reporter assigns a play identifier scoped to its zone and execution. Merge repeated cumulative observations monotonically. Preserve the evidence boundary. A late report cannot move the session cursor or replace the active play.
 
 A play is closed, with an unknown ending, when its zone begins another play or loses its player ([sessions.md](sessions.md#losing-the-player)). A later report for it from the same zone still completes it, since that report knows more than the server did.
 
-A browser is an untrusted reporter, and the only history it can affect is its own user's. The server accepts a report only from the zone the play belongs to, signed in as that zone's user, and bounds the audible time by the time that has passed since the play began.
+Accept observations only from an authorised reporter for the identified execution, with a bound on elapsed playback time. A browser can affect only its signed-in user. A device cannot choose the history owner.
 
-Playback control passes reports on and keeps nothing of them. History is authoritative state in PostgreSQL and is part of every backup (EP-5).
+Playback control keeps the state needed to run the session and passes the listening evidence to history. History is authoritative state in PostgreSQL and is part of every backup (EP-5).
 
 ## Reading and removing
 
-A listener reads their own plays, newest first, a page at a time, and can remove one play, the plays of a period, or all of them. Removal deletes what the record said and is not hidden state that could be restored. The identifier alone is remembered for a day, so that a report still on its way, or a play removed while it is sounding, cannot bring the record back.
+A listener can read, page and delete their own records. Reject reports for deleted plays throughout the accepted retry window. Bound that window and reject older reports before expiring deletion markers. Removing a play while the track continues must not recreate it. Invalidate affected personal recommendations.
 
 No operation returns one user's plays to another, and the administrator role adds nothing here (PP-8). Sharing history deliberately is not part of M3.
 
-A play is attributed to the user who owns the playback session. Browser zones are private, so that is always the person listening; attribution in a shared zone is decided with endpoints (Q-12).
+A private browser zone attributes playback to its authenticated owner. Resolve attribution for an enrolled output under Q-12. A command from a controller alone cannot establish who heard a shared output. Leave uncertain attribution out of personal history.
 
 Plays are kept until their owner removes them or an administrator removes the user.

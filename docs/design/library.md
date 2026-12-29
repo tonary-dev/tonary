@@ -6,17 +6,17 @@
 
 The operator lists the directories that hold music, and that is all the setup there is. Nothing is placed on the storage, scans start by themselves, and a restart, a remount or a reorganised folder needs no action. Moving a root to a different path is the one step that stays with the operator, because the alternative is to guess that a tree at an unfamiliar path is a collection already known.
 
-A listener browses new music as soon as its files have been probed, on a first import and afterwards. Playlist entries, corrections and listening facts survive a retag, a rename, a move, a remount and a better copy saved beside or over the old file, without anyone acting. After a large reorganisation the moved music is browsable at once as new music, and playlist entries for it show as missing for a while, until reading the files has shown that they are the same.
+A listener can browse a file as soon as its probe succeeds. Until its digest arrives, a moved file may appear as a new entry. Unambiguous evidence restores continuity. Ambiguous matches stay playable without silently transferring corrections or history.
 
-An administrator is asked only where the evidence does not single out one reading: an album replaced by different files in a different folder, or several identical files of which only some remain. Each question covers an album, can wait indefinitely and blocks nothing else. Ending Tonary's memory of music that is gone for good is also theirs, because only a person knows that a loss is permanent.
+An administrator can review uncertain matches by album and can undo automatic changes in the same view. Leave a case open without interrupting listening. Retirement requires a deliberate decision.
 
 ## Ownership
 
 Media inventory owns roots, locations, assets, their observations and states, scans, and the decision that a file is a particular asset. It is the only code that reads a media root.
 
-The library owns tracks, the association of assets with tracks, releases, joins, folds and review. It never reads the filesystem.
+The library owns tracks, the association of assets with tracks, releases, joins, musical identity folds and review. It never reads the filesystem.
 
-Inventory tells the library what changed through one contract that inventory defines: assets published, an observation replaced, an asset gone missing, and a present asset identified as a missing one. The library applies each inside the transaction that records the change, so that an asset is never visible without its track and a fold is never half applied. Neither writes the other's tables.
+Inventory tells the library what changed through one contract that inventory defines: assets published, an observation replaced, an asset gone missing, and a present asset identified as a missing one. The library applies each inside the transaction that records the change, so that a playable asset is never visible without its track and a fold is never half applied. Neither writes the other's tables.
 
 ## Media roots
 
@@ -29,14 +29,14 @@ Configuration is rejected when two roots share a path or one lies inside another
 A path that opens is not evidence that the collection is there, because an unmounted share leaves an empty directory and a wrong mount leaves someone else's files. A root is therefore recognised from what Tonary already recorded on it, and until it is recognised nothing on it is read as a change.
 
 - A root with no recorded files is trusted as soon as its directory opens. An empty listing then means that no music was found and establishes nothing else. This is the case in which a wrong first mount imports unrelated music.
-- Any other root needs one witness. The first kind costs only a lookup: a media file at a recorded relative path. Failing that, a file anywhere on the root whose bytes match a recorded digest, which admits a wholesale rename; or, once the root has been enumerated, a file that would join a recorded track under [the rule for tracks](#continuity-of-tracks), which admits a collection re-encoded under new names.
+- For a known root, look for a recorded path or an equal whole-file digest. A wholesale replacement with no such evidence remains unavailable. A match establishes a candidate root, never authority to change a track identity.
 - A root without a witness is **unavailable**, an empty listing included. Its inventory stays as it was, access to its files is withheld, status gives the reason, and the next scan tries again.
 
-Looking for the second and third kinds of witness means reading files on a tree that may be someone else's. A scan reads only files whose length equals a recorded one, stops at the first witness, reads a bounded number per scan, and does not read a file again while its hints are unchanged.
+Bound digest searches to files of a recorded size. Keep progress between scans and stop when a witness is found. A re-encode that changes all paths and lengths cannot be recognised by this check.
 
-Immediately before anything read from a root is committed, the configured path is opened again and must name the directory the scan held; if it does not, the attempt is discarded for that root.
+Recheck the opened root against its configured path before each batch commit. Discard the affected uncommitted batch on substitution. Retain earlier committed observations as unavailable and establish no new absence for that root until a complete recognised scan. An incomplete scan never supplies evidence for deletion.
 
-Requiring a majority of recorded files instead of one witness was rejected because it would report an ordinary large clear-out as an outage. One witness has the opposite cost: a different tree that shares a single path or file with the recorded one passes, its music appears and the recorded files go missing. Restoring the mount and scanning again brings the recorded files back and makes the foreign ones missing, and music that is missing in its entirety is not listed. A root whose last file was removed, or whose every file was replaced by different files in new folders, looks like an outage, and is settled by removing the root, retiring it and configuring the path again.
+Requiring a majority of recorded files instead of one witness was rejected because it would report an ordinary large clear-out as an outage. Accepting one witness lets a different tree that shares a single path or file pass. Its music appears and the recorded files go missing. Restoring the mount and scanning again brings the recorded files back and makes the foreign ones missing, and music that is missing in its entirety is not listed. A root whose last file was removed, or whose every file was replaced by different files in new folders, looks like an outage, and is settled by removing the root, retiring it and configuring the path again.
 
 ## Scans
 
@@ -123,14 +123,14 @@ Playlists, queues, corrections and listening facts refer to tracks, so a track i
 
 A new asset joins an existing track when location and tags single one out, and otherwise starts a track of its own in a release chosen by [metadata.md](metadata.md#releases).
 
-- **At the same location.** A file that replaced a track's representation joins that track when its technical properties equal the replaced file's, or when its track tags do. This covers a retag in a format without an audio digest and a better copy saved over the old one. A replacement that satisfies neither starts its own track and raises a [review](#review).
+- **At the same location.** Join when unambiguous track tags agree and no stronger evidence contradicts them. Equal technical properties alone may suggest a [review](#review). Contradictory title or artist evidence must never silently redirect a playlist.
 - **In the same directory.** A file joins a track that has, or last had, a representation in that directory with equal track tags. This covers a FLAC placed beside an MP3 or replacing it under a new name, in whichever order the scans saw the two.
 
 The **technical properties** are codec, sample rate, bit depth, channels and sample count, and they are equal only when the probe established each of them exactly. The **track tags** are album, disc number, track number, title and artist. Album and title must be present with one value each, numbers are compared as numbers with absent equal to absent, and text is compared exactly after Unicode normalisation and trimming. If more than one track qualifies, the file joins none.
 
-Joining a track is a guess that is cheap to be wrong about. It can make a playlist entry play another rendition of the same title, so each join is recorded with its reason and evidence, shown on the track, and reversible: an administrator can separate a representation into a track of its own, and a separated file is never joined again automatically. Matching on tags across directories was rejected for automatic use because the other folder is as likely to hold another edition.
+Record why a representation joined, expose the evidence and provide a visible way to separate it. A separated pair cannot rejoin automatically. Until that path exists, leave uncertain cases distinct.
 
-Evidence about bytes outranks a join. When an asset that joined one track is later recognised as a missing asset of another, the missing asset's track is folded into the track the asset joined.
+An unambiguous match under the asset continuity rules identifies a moved file. When it contradicts a provisional join, reconsider that association before making any musical decision. An asset that moves while another representation remains must not take the old track, its release, corrections or history into an unrelated release. Reattach the moved representation where evidence is unambiguous. Otherwise preserve the existing track and present the conflict for review.
 
 A track's identifier never derives from its tags or position, and correcting them leaves it unchanged. A listening fact records the track, release and asset that actually played, and a playlist or queue entry records its track with an optional preferred representation. Media inventory never rewrites either (EP-1, EP-5). Until playback defines how a representation is chosen (M3), a track displays the properties of its lossless representation where it has one, and otherwise of the one recorded first.
 
@@ -138,11 +138,11 @@ A track that is unavailable or missing stays where a playlist or album lists it,
 
 ## Folding
 
-A fold records that something whose files are gone and something present are the same. It is the one mechanism by which identities are brought together, whether the evidence was bytes, audio or an administrator's answer.
+Inventory owns aliases for file occurrences. The library independently decides whether a provisional track and an older track refer to the same release position. Moving an asset or grouping editions never suffices on its own. A track with another present representation cannot be automatically folded away.
 
-The gone asset becomes an alias of the present asset, and its track an alias of the present asset's track. A release whose tracks have all been folded becomes an alias of the release most of them went to. An alias stays valid for ever and resolves to what it was folded into, as an identifier does after a merge in [MusicBrainz](https://musicbrainz.org/doc/Merging_Recordings), so nothing that was stored or bookmarked breaks.
+An old asset identifier resolves to the present asset. Fold a missing track only when its representations have gone and the evidence establishes one successor in the same release context. Fold an empty release automatically only when all its tracks continue into a single compatible release. Keep ambiguous splits explicit. Each owner resolves its own aliases, checks for cycles and records the evidence in the same transaction.
 
-What people attached to the folded track and release, their playlist entries, listening facts, corrections and locks, is reached through the survivor. Where both carry a correction to the same field, the survivor's stands and the other is kept with the fold.
+Retain both sides of every correction and lock. Conflicting explicit decisions require review before an automatic fold. Keep references to the original identities so that withdrawal can restore them without rewriting history. Test a later edit to the survivor followed by withdrawal.
 
 Every fold records its evidence and whether a rule or a person made it. An administrator can withdraw one, which restores what was folded as it was; a withdrawn pair is not folded again automatically.
 

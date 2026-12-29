@@ -4,13 +4,13 @@
 
 ## What this asks of people
 
-A listener never sees the API. An operator sees it in two places: an error names what was refused and why without exposing internals, and a deployment without an identity provider must say so explicitly before the server will answer anyone.
+A listener gets an explanation for a refused operation. An operator must configure sign-in before exposing any library data.
 
 ## Services and names
 
 Each owning boundary in [architecture.md](architecture.md#ownership) that has operations gets its own service in the `tonary.v1` package, named for what it serves and not for the screen that calls it. A handler translates between messages and its domain and holds no rule of its own.
 
-Messages use the terms of [domain.md](domain.md). An album in the interface is a `Release` in the API, so that release groups can arrive without renaming anything.
+Use the terms in [domain.md](domain.md). An album view lists releases. A play request names the selected version and its release, with a transfer constraint when chosen, so that an automatic choice cannot change between displaying it and starting playback.
 
 No compatibility is promised until a release is published: the web client is built and served with the server it talks to. Field numbers are still never reused, and a breaking-change check joins `scripts/check` when the first client that ships separately appears.
 
@@ -24,11 +24,11 @@ Every request, Connect or plain HTTP, passes one piece of middleware that establ
 
 The owning domain decides whether a principal may perform an action, in the operation that performs it. A handler passes the principal on and does not check roles itself, so that another entry point to the same operation cannot skip the check.
 
-Until M2 there is no sign-in. The server starts only when the operator has named a fixed principal and its role in configuration, and every request is attributed to it through the same middleware. The setting is refused once an identity provider is configured, and the deployment has no ingress while it is in use (DEC-19). From M2 the principal comes from a browser session ([identity.md](identity.md#where-a-principal-comes-from)).
+Use the [sign-in session](identity.md#where-a-principal-comes-from) under DEC-33. A protected route rejects missing identity even on a local network. Static assets contain no library data. Sign-in and callback routes establish identity and cannot perform product operations.
 
 ## Reads
 
-A list operation returns pages. The request carries a page size, which the server caps, and an opaque page token; the response carries the next token, absent on the last page. The order of a list is stated in its schema and is total, so that paging through a library that is changing neither repeats nor skips an entry that was present throughout. A token that the server can no longer honour is an invalid argument, and the client starts again.
+Lists have an explicit total order, a bounded page size and an opaque continuation. A token is scoped to the query, principal and ordering. When an edit changes the sort key of an existing entry or its membership, either preserve the original view or invalidate the token and let the client refresh. An append during import must not force a restart on every page. Test both insertion and retitling across a page boundary.
 
 A read returns what is recorded, with each entry's state in the terms of [library.md](library.md#states). Music that is unavailable is returned and marked, and filtering it out is a parameter, never the default, so that an outage is not mistaken for an empty library. A list for browsing leaves out a release whose tracks are all missing; reading it by identifier still returns it.
 
@@ -66,6 +66,6 @@ A stream is authorised when it opens and again while it runs, and is closed when
 
 ## Media and artwork
 
-Artwork, and audio from M3 ([sessions.md](sessions.md#audio-for-a-browser)), are served by plain HTTP `GET` under their own path prefix, because browsers fetch images and media with their own machinery. These requests pass the same middleware and the same authorisation as any operation.
+Artwork and, when a browser renders audio, [media](sessions.md#audio-for-a-browser) use HTTP GET over the authenticated origin. Apply the same authorisation to range requests. Device access uses a separately scoped grant.
 
 A resource is named by an identifier the API returned and by a rendition chosen from a fixed set. Nothing in the URL is interpreted as a path. An artwork rendition never changes under its URL, since the URL names the digest of its source, and is served as immutable and private to the signed-in browser.

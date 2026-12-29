@@ -14,7 +14,10 @@
 | Track | A positioned item on a particular release, with its title and credits. |
 | Recording | A particular recorded performance or mix, potentially appearing on multiple releases. |
 | Release | A specific issued edition of a body of music, with its track sequence, media and edition metadata. |
-| Release group | The conceptual album, single or other release family across editions. |
+| Release group | A factual relationship between editions of an album or single, when established. |
+| Album view | A browsable grouping of releases. It can express how a listener organises their collection even when a factual release group is unknown. |
+| Transfer | A particular capture or extraction of a source. Several encodings can derive from one transfer, and two transfers of the same pressing can sound different. |
+| Version | A listening choice within an album. It fixes a release and running order and may specify a transfer. |
 | Artist | An identifiable person, ensemble or artistic identity. |
 | Credit | An attributed contribution to a track, recording, release or work, including role and credited-as name. |
 | Work | An underlying composition, when relevant to identifying or browsing recordings. |
@@ -35,7 +38,7 @@ A scan observes a media root and its contents. Keep the root's availability and 
 
 Media probes gather technical properties, embedded tags, artwork and optional identity evidence. Record source, observed version, time and relevant parser information. Cheap change detection may use size, timestamps and file identity; these are hints. File hashes can identify byte-identical content, while decoded-audio hashes or fingerprints serve different purposes. None alone proves that two musical editions are interchangeable. [Library inventory](library.md) specifies root recognition, hashing, matching and the lifetime of references (DEC-20).
 
-Relocations should preserve user state when identity is established. Ambiguous matches become reviewable candidates. A missing asset remains known and may become available again. Purging unavailable entries is an explicit administrative operation with defined effects on references and history.
+Relocations should preserve user state when identity is established. Ambiguous matches become reviewable candidates. A missing asset remains known and may become available again. Purging missing entries is an explicit administrative operation with defined effects on references and history.
 
 A successful rescan converges on the same state if nothing changed. Repeated ingestion must not accumulate duplicate entities or duplicate user history. Preserve unknown or malformed tags as observations when practical; isolate corrupt files and expose per-file errors.
 
@@ -87,6 +90,6 @@ A listening event describes observed playback rather than mere queue intent; [hi
 
 ## Playback terminology
 
-A **playback engine** executes playback for the zones that belong to it, from decoding to its transport. An **endpoint** is a registered player device. An **output** is a physical or logical audio sink on that device. A **zone** is a stable user-facing playback target with a configuration; it is either one user's browser or an output reached through one engine (DEC-13, DEC-17). A **session** owns a queue, transport state and playback intent; the session that authenticates a browser is a sign-in session ([identity.md](identity.md)). A **synchronisation group** coordinates multiple zones or outputs under defined timing constraints. A **processing profile** describes a signal-processing policy applicable to a zone or session.
+A **playback engine** executes plans for a **zone**, a stable target chosen by the listener. An **endpoint** is a registered player. An **output** is a physical or logical audio sink on it. A **controller** issues commands and can disconnect without ending playback elsewhere. A **session** owns a queue and intent. Browser rendering is a separate role described by DEC-32. A **processing profile** is a saved ordered chain for an output. A **synchronisation group** coordinates zones.
 
 See [sessions.md](sessions.md) for sessions and queues and [playback.md](playback.md) for execution by an engine. Keep endpoint-specific details out of library and discovery entities.
