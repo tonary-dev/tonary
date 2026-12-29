@@ -22,7 +22,7 @@ Requirements and principles change only through the north star's own process. De
 
 | ID | Status | Decision | Rationale / evidence needed |
 | --- | --- | --- | --- |
-| DEC-01 | Proposed | Modular server, separate native player and selective process isolation. | Keeps initial operations simple while isolating hardware and latency-sensitive work. Validate with the first endpoint playback (M5). |
+| DEC-01 | Proposed | [Organise the server by owning feature](../design/architecture.md#application-structure), assemble it in one place and ship it with its web client. Package the native player separately and isolate other processes selectively. | Exercise shared routing and transactional publication in M1 and M2. Validate the player boundary with the first endpoint playback (M5). |
 | DEC-02 | Accepted 2026-12-28 | Go server and PostgreSQL durable storage. | Familiar system-service ecosystem and relational semantics. Confirm deployment, migration and query ergonomics as they are first exercised. |
 | DEC-03 | Proposed | Provider observations with canonical reconciliation and user overrides. | Preserves conflicting evidence and intentional edits. Test field and identity conflict cases (M4). |
 | DEC-04 | Proposed | Browse groups as projections with explicit membership and optional rules. | Separates presentation from factual credits. Prototype the UI and rule semantics (M4). |

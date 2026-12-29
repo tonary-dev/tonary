@@ -8,14 +8,15 @@ The **operator** is the project owner. The operator sets direction, takes what i
 
 ## Layout
 
-The tree grows as code needs it; do not create a directory before something lives in it.
+The [application structure](docs/design/architecture.md#application-structure) gives examples for a protected read, an import and a web view. Adapt the layout to the feature. Create a directory with its first working code.
 
 | Path | Holds |
 | --- | --- |
 | `docs/` | Documentation, organised as [docs/README.md](docs/README.md) describes |
 | `proto/`, `buf.yaml`, `buf.gen.yaml` | Protobuf API schemas and their generation (DEC-14) |
 | `internal/gen/`, `web/src/gen/` | Generated Go and TypeScript code, committed and never edited by hand |
-| `cmd/<binary>/` | Go entry points; composition only |
+| `cmd/<binary>/` | Go process entry points and lifecycle |
+| `internal/server/` | Server assembly shared by the executable and application tests |
 | `internal/<domain>/` | Server domain code, one package tree per owning boundary in [architecture.md](docs/design/architecture.md) |
 | `web/` | React web client (DEC-09) |
 | `flake.nix`, `scripts/` | Development shell, the repository's commands and their shared cache setup |

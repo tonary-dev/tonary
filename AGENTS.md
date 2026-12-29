@@ -6,7 +6,7 @@ This project is a self-hosted music library, discovery and playback system. [CON
 
 Before changing behaviour, read the [north star](docs/north-star.md), the entries in the [decision register](docs/decisions/README.md) your task names, and the design document for the area. Read the [vision](docs/product/vision.md) before making architectural changes. Preserve requirements and accepted decisions, and build on proposed decisions as the working basis. Proposed or open choices are not instructions to implement every possible feature.
 
-Respect the actual codebase and established local conventions. The foundation documents describe logical ownership, not a predeclared directory tree. Do not manufacture empty modules, interfaces, services or frameworks to match diagrams or future roadmap items.
+When adding an entry point, package or cross-domain operation, consult the [application structure](docs/design/architecture.md#application-structure). The examples can evolve. A different layout alone is no reason to request a redesign or block a change. Identify the owner and trace a caller to the effect. If a change adds another way to reach that effect, show which test would catch disagreement between the paths. Add packages with their first working behaviour. Do not manufacture empty modules, interfaces, services or frameworks to match diagrams or future roadmap items.
 
 ## Working rules
 
