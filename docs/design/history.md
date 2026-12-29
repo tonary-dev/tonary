@@ -24,6 +24,8 @@ A play states what happened and judges nothing. Whether it was a listen, a skip 
 
 The track, release and asset are recorded as the identifiers that were current when the play happened. They keep resolving after a fold, a purge or a retirement ([library.md](library.md#folding)), so a play of music that has since gone still says what it was.
 
+Summaries can use the library's established relationships to count plays across releases by recording, or across performances by work when known. Count a play once within each summary. Correcting a relationship can change the summary without rewriting the observed play. Leave unattributed plays out of totals for specific recordings.
+
 ## Recording
 
 The reporter assigns a play identifier scoped to its zone and execution. Merge repeated cumulative observations monotonically. Preserve the evidence boundary. A late report cannot move the session cursor or replace the active play.

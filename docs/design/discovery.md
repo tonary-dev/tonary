@@ -8,6 +8,8 @@ A curated collection can contain thousands of worthwhile albums and still be dif
 
 Discovery is a core listening workflow. Its first surfaces should be useful before sophisticated machine learning is necessary.
 
+Use established [recording links](metadata.md#recording-links) to find what a compilation adds to the collection or avoid repeating a studio recording in radio after playing it from another release. A live performance remains a distinct candidate. Unknown links leave coverage uncertain. Apply repetition rules only to generated choices, preserving deliberate repeats in albums and playlists.
+
 ## Experiences
 
 - **Rediscover:** surface underplayed albums, forgotten favourites, recently added music and neglected parts of the collection.
@@ -21,6 +23,8 @@ The home experience should offer actionable choices without requiring a conversa
 ## Signals and representations
 
 Candidate signals include library ownership, release and credit relationships, browse groups, explicit likes or dislikes, observed listening history and audio or text analysis. Ownership is a useful prior but does not prove equal interest in every item. Recent plays may reflect a shared room, repeated listening for a particular purpose or somebody else's taste.
+
+Use [resolved fields and personal tags](metadata.md#descriptive-fields-and-personal-tags) within their scope. A listener's label on a transfer can inform that person's choice of source. Keep it out of shared classification suggestions. A search for a work can surface a [live set](domain.md#live-sets-and-mixes) that includes it. Explain the relationship and offer the actual release track.
 
 Audio analysis may derive tempo, rhythm, instrumentation, energy, dynamics or other meaningful features, alongside audio embeddings. Text embeddings may represent descriptions, tags or artist and release context. Keep vector spaces versioned by provider/model, preprocessing, modality and relevant configuration. Do not compare incompatible spaces or silently mix embeddings of different versions. Record provenance and support regeneration.
 

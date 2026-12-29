@@ -35,8 +35,8 @@ A user request reaches an owning operation through the authenticated API. The op
 | Boundary | Owns | Consumes / exposes |
 | --- | --- | --- |
 | Media inventory | Roots, scan status, locations, assets and their observations, availability, and which asset a file is | Read-only filesystem; probe results; asset lookup |
-| Library and reconciliation | Tracks, their representations, releases, credits, album membership, evidence, review and corrections | Inventory observations, stable references and album queries |
-| Curation | Browse groups, saved rules, playlists, user and shared membership | Library queries and stable musical references |
+| Library and reconciliation | Musical identities and relationships, representations, credits, album membership, track list equivalence, listening preferences, [fields and mappings](metadata.md#tags-as-evidence), claims, review and corrections | Inventory observations, stable references and album queries |
+| Curation | Personal tags, browse groups, saved rules, playlists, user and shared membership | Library queries and stable musical references |
 | Listening history | Reported plays, their origin, deletion and attribution | Validated reports from playback control, private reads |
 | Discovery | Candidate generation, features, recommendation policy and ranking | Authorised library views, history and curation queries |
 | Playback control | Endpoints, zones, sessions, queue occurrences, output policy, playback intent and accepted observations | A chosen version and playable representations from the library, engine capabilities and reports |
@@ -51,7 +51,7 @@ Use direct calls for immediate operations. When two changes must be visible toge
 
 ## From album to output
 
-1. The library returns the album, its editions and the reason for the suggested edition. A listener can choose another. A choice records a preference only when requested.
+1. The library applies the listener’s [preferences](metadata.md#choosing-a-version) and returns the album, its track lists, available sources and the reason for the indicated selection. A listener can choose another. A choice records a preference only when requested.
 2. On play, playback control asks the library to resolve the selected version to ordered track references and any transfer constraints. It checks the zone permission and stores the queue once per command identifier. Repeating the command after a lost reply returns the same effect.
 3. For the next occurrence, playback control checks available representations of that track against the observed output and the requested policy. It authorises an immutable plan. Media inventory opens the selected source and checks for substitution at access time.
 4. The engine applies the plan or explains why it cannot. It may prepare authorised work ahead. It cannot invent a successor, change edition, relax fidelity or take over another output.

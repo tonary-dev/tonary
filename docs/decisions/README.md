@@ -55,7 +55,10 @@ Requirements and principles change only through the north star's own process. De
 | DEC-31 | Accepted 2026-12-29 | Playback control authorises plans and transitions. An engine executes plans, reports state and owns transport. Choose one production binding after comparing prototypes. | Keep one swappable boundary. Revisit isolation for crash containment, language interoperability or measurable contention. |
 | DEC-32 | Accepted 2026-12-29 | One session and queue model serves controllers and renderers. Start with a web controller and a native zone. A browser renderer later pulls authorised media directly. | A remote controller need not play locally. Prove queue progression and stale report handling independently of the output. |
 | DEC-33 | Accepted 2026-12-29 | Require real sign-in before serving the collection. Controlled identities exist only inside tests. | A deployment without ingress still needs to establish who made the request. Prove refusal at every protected entry point. |
-| DEC-34 | Proposed | [Album views](../design/metadata.md#album-views) group related releases for navigation. People can correct membership and remember a preferred edition. A queue records the release, the ordered sequence and any explicit transfer constraint. | A growing collection should stay browsable without file upkeep. Measure mistaken combinations and missed groups. Verify that regrouping cannot change an existing queue. |
+| DEC-34 | Proposed | [Album views](../design/metadata.md#album-views) group releases by track list independently of catalogue identity. Listeners can correct membership and prefer a track list, a source or both. A queue records the release, ordered sequence and any explicit transfer constraint. | Preserve distinct sources for the same music. Verify that regrouping and changed preferences leave existing queues intact. |
+| DEC-35 | Proposed | Use an [inline version selector](../design/web.md#album-experience) with configurable metadata fields. Inspecting a version, playing it once and saving a preference are separate actions. | Keep ordinary play to one action. A change of presentation leaves the underlying choices intact. |
+| DEC-36 | Proposed | [Link recordings across releases and save release tracks in playlists](0036-recording-identity.md). A track can play before its recording is known. | A corrected link can improve discovery without changing what a listener saved. Check an album, a remaster and a compilation through removal and restore. |
+| DEC-37 | Proposed | [Keep source observations and interpret them through versioned mappings](0037-metadata-fields.md). Separate typed core properties, extensible descriptive fields and private classifications. | A new interpretation can make existing music easier to find without a rescan. Verify reinterpretation and undo with an offline root. |
 
 ## Open questions
 
@@ -63,7 +66,7 @@ Requirements and principles change only through the north star's own process. De
 | --- | --- | --- |
 | Q-01 | Name | Confirm the public name and domain. Until then `tonary` is used for the module path, binaries, Protobuf package and image, and stays out of persisted identifiers and stored data so that a rename remains mechanical. |
 | Q-03 | Storage | Choose the migration strategy. DEC-20 covers media identity and DEC-21 the storage layout. |
-| Q-04 | Library | Decide merge/split semantics, how an artist follows a rename, release groups and recordings, provider policies and manual override granularity. DEC-22 covers what is read from tags until then. |
+| Q-04 | Library | Decide merge/split semantics, how an artist follows a rename, what evidence establishes recording and release group membership, provider policies and manual override granularity. DEC-36 specifies what a recording link means. |
 | Q-05 | Browse groups | Select public terminology, default memberships, shared versus personal rules and visual interaction. |
 | Q-06 | Audio engine | Compare language, libraries, resource use, deployment cost, buffering and format coverage in the M0 experiments. |
 | Q-07 | Transport | Compare Sendspin and OAAT before committing to either. Establish direction, enrolment, security, buffering, clock, reconnect and decoding placement. Consider a custom protocol only if both fail a requirement. |
@@ -74,11 +77,12 @@ Requirements and principles change only through the north star's own process. De
 | Q-12 | User model | Decide who can control and see a room queue, whose history receives a play, what counts as a listen and a skip, and what can be shared. Resolve the trial case before storing room history. |
 | Q-13 | Remote clients | Choose authentication, streaming, offline access and revocation behaviour. |
 | Q-14 | Performance | Establish representative library sizes, scan/search/playback targets and reproducible benchmarks. |
-| Q-16 | Album browsing | Calibrate automatic grouping and the default edition order against positive and negative examples. Decide the scope of grouping changes before persistence. Keep the invariants in DEC-34. |
+| Q-16 | Album browsing | Choose the matching method and default ranking. Decide the scope of shared and personal grouping changes and how to preserve choices across ambiguous regrouping before persistence. Keep the invariants in DEC-34. |
 | Q-17 | Transitions | Establish the last point at which an edit can withdraw a prepared transition and the observable result after that point. Compare both prototypes before fixing M3. |
-| Q-18 | Album experience | Which interaction lets a listener predict the first track, compare versions, try one and remember a choice without disturbing an active queue? Test the [album experience](../design/web.md#album-experience) on a phone and desktop before settling the controls. |
 
 Q-02 and Q-15 were answered by DEC-14 and DEC-15.
+
+Q-18 was answered by DEC-35.
 
 ## Decision records
 
