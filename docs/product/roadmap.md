@@ -31,7 +31,11 @@ These experiments run alongside delivery. Each has a named decision and a stoppi
 
 Start with the [album experience](../design/web.md#album-experience) and a synthetic read-only root. Find a FLAC album by title or credited artist, see its artwork or a placeholder and inspect the ordered tracks. Publish the first results while import continues. Extend to multiple roots, MP3, unsuccessful probes, rescans, artwork and marked unavailable music. Report unsupported formats. Choose additional formats from observed need.
 
-Bring related releases together in an album view. Compare the track sequences, pressings and available transfers, choose a preferred version and correct a grouping without reorganising files. Keep manual choices after restart and import. Protect identities through ordinary retags and unambiguous moves. Preserve distinct editions. Defer speculative matches that would require an unavailable undo path. Include recovery from interrupted work and a way to tell which source failed.
+Bring related releases together in an album view. Inspect track lists and available sources, prefer either or both and correct a grouping without reorganising files. Keep manual choices after restart and import. Protect identities through ordinary retags and unambiguous moves. Preserve distinct editions. Defer speculative matches that would require an unavailable undo path. Include recovery from interrupted work and a way to tell which source failed.
+
+Give releases, tracks and recordings independent identities (DEC-36). Preserve embedded identifiers and use inventory digests to recognise duplicate encoded audio. Demonstrate an optional [recording link](../design/metadata.md#recording-links) across an album and a compilation using synthetic evidence. Import and playback work without identifying a recording.
+
+Preserve bounded [tag observations](../design/metadata.md#tags-as-evidence) and derive typed fields with built-in mappings (DEC-37). Show which source values contributed. Change a built-in mapping in a fixture and recover an unknown field without rereading the media. Check that a repeated field and an unrelated malformed tag survive.
 
 **Exit** — Save a preferred transfer, import another copy and select a different version for inspection without changing that preference. Find the intended edition in the responsive web client while import continues. Interrupt a scan, lose a root, restart and restore the root. Confirm the original references still work and the source tree is unchanged. Repeat on the operator's collection once M2 permits it. Record first useful result, subsequent scan cost and incorrect groupings privately.
 
@@ -69,7 +73,11 @@ Later consider convolution, third-party processing, synchronised rooms, speciali
 
 ### M4 — Correct and organise without retagging
 
-Save playlists, edit and lock fields, group artists without changing credits and undo decisions. Verify preservation through rescans and relocation. Add MusicBrainz candidates for review under DEC-18 after local edits and their precedence work. Investigate supported migration exports when loss of existing curation prevents adoption.
+Save [playlist snapshots](../design/domain.md#playlist-and-queue-semantics). Save an original release track twice, prefer a remaster and take the original offline. After a rescan and restart both entries must still name the unavailable original. Explicitly replace one occurrence and restore the original. Verify the queue plays the two selected releases in order.
+
+Edit and lock fields, group artists without changing credits and undo decisions. Verify preservation through rescans and relocation. Add MusicBrainz candidates for review under DEC-18 after local edits and their precedence work. Investigate supported migration exports when loss of existing curation prevents adoption.
+
+Let administrators define shared descriptive fields and map source tags. Let listeners classify individual items privately. Demonstrate [reinterpretation and undo](../design/metadata.md#checking-a-mapping-change) with the source offline.
 
 ### M6 — Rediscover worthwhile music
 
@@ -77,13 +85,17 @@ The MVP includes one local choice beyond alphabetical browsing. Offer playable a
 
 Expand into relationship exploration, personalisation, intent and album-aware radio when that baseline is useful. Compare optional analysis and AI with the same baseline. Preserve an independent local path.
 
+Explore overlapping genre classifications and [live performances](../design/domain.md#live-sets-and-mixes) as discovery needs emerge. Use two similarly titled live albums and an expanded edition of just one. Find a work in both performances while keeping the albums separate and the encore with its own edition.
+
 ### M7 — Use more players and collections reliably
 
 Complete browser playback, broader format coverage and transcoding as needed. Extend recovery and diagnostics to new paths. Add smart playlists, shared and personal groups, trusted-proxy sign-in and finer permissions when demanded. Every earlier slice already owns its failure behaviour and recovery.
 
 ### M8 — Reduce correction work
 
-Evaluate provider reconciliation, edition preferences, recording relationships, rule-based collections and assisted grouping against the frequency and cost of mistakes and manual work. Protect manual decisions and support reversal.
+Evaluate provider reconciliation, edition preferences, automatic recording identification, rule-based collections and assisted grouping against the frequency and cost of mistakes and manual work. Consider acoustic fingerprints, work relationships and mastering identification where they resolve observed gaps. Protect manual decisions and support reversal.
+
+Evaluate [suggested mappings](../design/metadata.md#suggested-mappings) for unfamiliar tags against the cost of defining them by hand. Check that a rejected suggestion leaves the library unchanged.
 
 ### M10 — Take the collection away from home
 

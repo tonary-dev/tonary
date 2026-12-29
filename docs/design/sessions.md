@@ -71,6 +71,8 @@ Session transfer is a later operation. Recheck authority for both zones, preserv
 
 An entry is one occurrence of a track in a selected edition, with an optional representation hint, any explicit transfer constraint and an origin. Resolve the album view once when queueing. Keep the chosen release, its order and repetitions when new editions arrive or the view changes.
 
+For a [static playlist](domain.md#playlist-and-queue-semantics), copy the saved occurrences and constraints directly into the queue. Bypass album preference ranking. A recording link cannot supply a substitute for an unavailable entry, including on retry or resume.
+
 | Action | Effect |
 | --- | --- |
 | Play | Replace the queue with what was pressed and start the entry that was pressed, or the first. Under the listener's setting, insert after the current entry and start instead |

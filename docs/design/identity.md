@@ -66,7 +66,9 @@ A role comes from the groups in the identity token, read from a configurable cla
 | Browse and search the library, fetch artwork and audio | Yes | Yes |
 | Play, and control one's own zones, playback sessions and queues | Yes | Yes |
 | Read and remove one's own listening history and preferences, and see and end one's own sign-in sessions | Yes | Yes |
-| Read library status without filesystem paths and manage personal edition choices | Yes | Yes |
+| Read library status without filesystem paths and manage personal track list and source preferences | Yes | Yes |
+| Apply, read and remove one's own personal tags | Yes | Yes |
+| Define shared descriptive fields and approve or undo library mappings | No | Yes |
 | Start scans and verification, read diagnostics with paths | No | Yes |
 | Review, separate, withdraw, purge and retire | No | Yes |
 | List users, end another user's sign-in sessions, remove a user | No | Yes |

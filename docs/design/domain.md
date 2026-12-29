@@ -10,27 +10,56 @@
 | Media root | An operator-configured, read-only source and its identity independent of the mount path. |
 | Media location | A path within a media root and its current accessibility. |
 | Media asset | One file occurrence, identified independently of its path, with technical properties and associated evidence. |
-| Representation | A media asset associated with a track as a file that can play it. A track can have several. |
-| Track | A positioned item on a particular release, with its title and credits. |
-| Recording | A particular recorded performance or mix, potentially appearing on multiple releases. |
-| Release | A specific issued edition of a body of music, with its track sequence, media and edition metadata. |
-| Release group | A factual relationship between editions of an album or single, when established. |
-| Album view | A browsable grouping of releases. It can express how a listener organises their collection even when a factual release group is unknown. |
+| Release group | The publication that related releases have in common, such as an album, EP or single. Membership is a catalogue claim that needs evidence. |
+| Release | A specific issue of that music, with its own date, territory, label, catalogue number, media and tracks. Edition descriptions qualify a release. |
+| Medium | One carrier in a release. A double LP has two media, each with two sides. |
+| Format | The kind of medium, such as CD, vinyl, cassette or digital. A file codec describes the local encoding. |
+| Pressing | A physical production run of a release. Two pressings can share a catalogue number. |
+| Track | A positioned item on a particular release, with its title, credits and position on a medium. |
+| Recording | A particular recorded performance or mix with a library-wide identity. It can appear on tracks in unrelated release groups. |
+| Track list | The music in listening order, including repetitions. Different releases can share a track list while retaining their own tracks and medium boundaries. |
+| Mastering | A preparation of recorded audio for distribution. A remaster can preserve the recording and track list. |
 | Transfer | A particular capture or extraction of a source. Several encodings can derive from one transfer, and two transfers of the same pressing can sound different. |
-| Version | A listening choice within an album. It fixes a release and running order and may specify a transfer. |
+| Representation | A media asset associated with a track as a file that can play it. A track can have several, such as FLAC and MP3 encodings of one transfer. |
+| Album view | How a listener groups releases for browsing, even when the release group is unknown. The same view serves EPs, singles and other types. |
+| Version | The listener's term for a playable choice in an album view. A selection fixes a release and running order and may specify a transfer. |
 | Artist | An identifiable person, ensemble or artistic identity. |
 | Credit | An attributed contribution to a track, recording, release or work, including role and credited-as name. |
 | Work | An underlying composition, when relevant to identifying or browsing recordings. |
 | Collection | An explicitly curated or rule-based set of releases, recordings or other entities, chosen for any purpose. |
 | Browse group | A collection-like presentation that stands in for an artist in navigation; see below. |
-| Playlist | An ordered sequence of playable musical items, with intentional repetitions permitted. |
+| Playlist | A saved sequence of release tracks, including intentional repetitions and entries that become unavailable. |
 | Smart playlist | A saved rule and ordering policy that evaluates to playlist entries. |
 
-A media asset can be playable independently of an identified recording or release. One release track may have multiple playable representations, while the same recording may appear on multiple releases with different mastering. Do not collapse editions solely because they share a recording identifier. Tracks preserve release context and order, including disc number, pregaps and other boundary information when supported.
+A track belongs to a particular release. Each appearance of a recording on an album, single, compilation or anthology has its own track, even when the audio is identical. Tracks preserve their own credits, order, disc number, pregaps and other boundary information when supported. Each can have multiple playable representations.
+
+A studio performance, a live performance and a remix are distinct recordings that can share a work. A remaster can retain the original recording. A track remains playable without an identified recording or work. See [recording links](metadata.md#recording-links) for how the library represents that knowledge.
 
 A path is a location, not an identity. A provider identifier is scoped to its provider and entity type. Internal identities survive metadata corrections and provider changes. A missing external identifier does not prevent playback or curation.
 
-MusicBrainz's entity model is a useful reference for recordings, works, releases, release groups and credits. Its vocabulary and external IDs do not define all internal semantics: <https://musicbrainz.org/doc/MusicBrainz_Entity>.
+## Live sets and mixes
+
+Track boundaries describe how a release is indexed. A continuous performance can span several tracks, and a single track can contain parts of several works. A recording can document a performance of a work, sample another recording, remix it or form part of a larger performance at an event. Preserve which relationship the evidence supports. Performing a work live does not establish that the studio recording was used.
+
+Where known, a relationship can describe a passage within a recording. Identify which recording a time range belongs to and allow passages to overlap. Leave timing unknown when only the relationship is established. These links support discovery without splitting tracks, inventing playable items or changing what a playlist references.
+
+Daft Punk's [*Alive 1997*](https://musicbrainz.org/release-group/8093fc8c-942c-30f3-a224-49dbc718f8e4) and [*Alive 2007*](https://musicbrainz.org/release-group/4bac3d70-deea-3d80-85c4-8be9f90558e6) are separate albums with distinct release groups. Browse them separately by default. The 12-track CD of *Alive 2007* and the edition with an encore on a second disc are different releases within the same group. The encore changes the track list.
+
+## Release classification
+
+Keep each claim with the thing it describes. A live EP issued as a promotional CD has all four properties at once. An artist's discography can group or filter by any of them without changing membership or credits.
+
+| Scope | Property | Examples |
+| --- | --- | --- |
+| Release group | Primary type | Album, EP, single, broadcast, other |
+| Release group | Additional types, any number | Live, compilation, remix, soundtrack, DJ mix |
+| Release | Status | Official, promotional, bootleg |
+| Release | Edition information from metadata | Deluxe, anniversary, remastered, limited edition |
+| Medium | Format | CD, vinyl, cassette, digital |
+
+Leave unknown properties unset. A live bonus recording alone says little about the type of the whole publication. A retail channel such as a web store, a medium's format and a file's encoding supply different evidence.
+
+Use the MusicBrainz [entity model](https://musicbrainz.org/doc/MusicBrainz_Entity), [release group types](https://musicbrainz.org/doc/Release_Group/Type) and [release status](https://musicbrainz.org/doc/Release#Status) as references. The [library](metadata.md#album-views) can organise local releases and compare track lists without a provider match.
 
 ## Media observations and scanning
 
@@ -44,13 +73,24 @@ A successful rescan converges on the same state if nothing changed. Repeated ing
 
 ## Metadata reconciliation
 
-A provider makes an observation or candidate claim about an entity or relationship. The reconciliation domain interprets these observations to establish canonical values and associations. Embedded tags are the first such source, and [metadata.md](metadata.md) specifies how they are read until others exist (DEC-22).
+Use these terms when following a value from its source into the library (DEC-37).
+
+| Term | Meaning |
+| --- | --- |
+| Observation | What a source supplied or a probe measured, with its origin and version. An embedded tag is one occurrence of a field in a file. |
+| Field | A named property with a target, value type and permitted number of values. Several source names can supply the same logical field. |
+| Mapping | A rule for interpreting a source's observations as claims about a field or relationship. |
+| Claim | A proposed value or association for a particular subject, traceable to its evidence and interpretation. Claims can disagree. |
+| Canonical value | The library's resolution of a field or relationship given the available evidence and explicit corrections. It can remain unknown. |
+| Personal tag | A listener's own classification of a specific item, such as a transfer they use for reference listening. |
+
+The [metadata design](metadata.md#tags-as-evidence) describes how the library interprets embedded tags, reconciles claims and exposes values for use. Catalogue providers and audio analysis can supply further evidence. Personal tags belong to curation and do not establish shared catalogue facts.
 
 Conceptual evidence includes the source identity, source record or file version, raw and normalised values, entity scope, observed time and any confidence or matching rationale. Confidence scores from different providers are not inherently comparable. Policies should be deterministic given a versioned set of inputs, except where a deliberately probabilistic provider is used to generate proposals.
 
 Canonical values may be resolved at field or relationship level. Preserve their provenance and retain manual corrections with explicit lock or precedence semantics. Changes to identity links, merges or splits need stronger safeguards than simple display-field edits. Preserve references and give users an understandable way to undo automated changes. Avoid an all-purpose event-sourcing framework unless these requirements cannot be met more simply.
 
-For example, a release's date can have distinct edition and original-release values. The system should represent the distinction before ranking sources. Conflicting values referring to different semantics are not necessarily errors.
+Keep a performance date, the original publication date and the date of a particular reissue separate. They can all differ without any source being wrong.
 
 External metadata services (e.g. MusicBrainz, Discogs or acoustic identification) are adapters. Respect provider rate limits, attribution and data-retention terms. A disabled, rate-limited or failing adapter cannot prevent the use of known local media.
 
@@ -76,7 +116,11 @@ The exact user interface, group terminology, default grouping and rule expressiv
 
 ## Playlist and queue semantics
 
-A playlist references musical items with a stable identity and optionally a preferred release or asset. A deterministic resolution policy selects a playable representation when possible. Keep unresolved entries visible instead of silently dropping them. Static playlists preserve order and intentional duplicates; smart playlists store a rule and defined ordering, not merely its latest result.
+A static playlist is a snapshot of the listener's selection (DEC-36). Adding an album saves its ordered release tracks at that moment. Each occurrence keeps its track reference and any explicit transfer constraint. A retitle can update the displayed text and a compatible encoding can become available for the same track. Neither changes the selection.
+
+Only an explicit edit changes the saved occurrences or their order. Keep an unavailable entry visible in place. Another appearance of its recording can be offered as a replacement. Changing an album preference, rescanning, or correcting a recording link never makes that edit. A listener can request a revised copy and keep the original.
+
+A smart playlist saves a rule and ordering policy. Saving its result as a static playlist takes the same snapshot as a manual selection.
 
 A queue is the ordered playback intent of a session. It is distinct from the source playlist and can be edited without mutating that playlist. The current item and the already played portion remain coherent when a smart playlist changes. Each queued occurrence has its own identity, even when the same track appears twice.
 

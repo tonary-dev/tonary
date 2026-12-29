@@ -10,7 +10,7 @@ A listener gets an explanation for a refused operation. An operator must configu
 
 Each owning boundary in [architecture.md](architecture.md#ownership) that has operations gets its own service in the `tonary.v1` package, named for what it serves and not for the screen that calls it. A handler translates between messages and its domain and holds no rule of its own.
 
-Use the terms in [domain.md](domain.md). An album view lists releases. A play request names the selected version and its release, with a transfer constraint when chosen, so that an automatic choice cannot change between displaying it and starting playback.
+Use the terms in [domain.md](domain.md). An album view returns the library’s track lists, eligible sources and indicated selection. A play request binds the release, running order and any chosen transfer that the listener saw. If that selection has changed, return the current choice for inspection. Saving a [preference](metadata.md#choosing-a-version) is a separate operation.
 
 No compatibility is promised until a release is published: the web client is built and served with the server it talks to. Field numbers are still never reused, and a breaking-change check joins `scripts/check` when the first client that ships separately appears.
 

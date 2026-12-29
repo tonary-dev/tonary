@@ -16,18 +16,11 @@ Dependencies beyond React are chosen in DEC-24: a router, a query layer over the
 
 ## Album experience
 
-The ordinary visit is short. A listener who recognises the album can start the expected version in one action. A listener who wants a different version can find out how it changes the music before committing to it. The [library](metadata.md#album-views) supplies the choices and evidence. The controller distinguishes the version being inspected, the listener's usual choice and the one already queued.
+The album page offers one-action **Play** and an inline **Versions** selector when alternatives exist (DEC-35). The [library](metadata.md#album-views) supplies the choices. Selecting another track list updates the tracks in place. Selecting a different source for the same list keeps the musical order. Omit choices that have only one option.
 
-Q-18 leaves the layout, wording and controls open. Compare two interactions with the same synthetic collection. In one, opening an alternative changes the album's track list in place. In the other, the usual track list stays visible while a comparison shows the changes. Neither interaction starts music or saves a preference merely because someone inspects a version.
+Use the available metadata for version labels. Let listeners choose which fields appear and where within the view. Leave unknown details unspecified. The track list itself shows what will play, without invented edition names or a separate comparison view.
 
-Try the following on a phone and desktop, including keyboard use.
-
-1. Open a familiar album and predict what starts. Play it without answering a question.
-2. Find the version without an extra introduction and distinguish two equally long track lists with different music. Try an alternative once, return to the album and predict the next normal play.
-3. Prefer one transfer over another from the same pressing. Verify what the current queue will play and what a later visit will start. Undo the change.
-4. Lose access to the preferred transfer. Find an available alternative without losing the saved choice. Restore the source and check what the listener expects next.
-
-Record wrong predictions, accidental changes, steps and hesitation. Prefer the simpler interaction when both preserve the listener's intent. These exercises inform the design before the playback milestone. A silent prototype can establish what someone expects, while the integrated playback scenario must establish what actually plays.
+Keep inspection, playing once and saving a preference separate. Inspecting a version starts nothing and saves nothing. Show the usual choice independently of the version being inspected and the one already queued. A listener can undo a saved choice.
 
 ## Views in M1
 

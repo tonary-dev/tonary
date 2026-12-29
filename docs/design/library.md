@@ -14,7 +14,7 @@ An administrator can review uncertain matches by album and can undo automatic ch
 
 Media inventory owns roots, locations, assets, their observations and states, scans, and the decision that a file is a particular asset. It is the only code that reads a media root.
 
-The library owns tracks, the association of assets with tracks, releases, joins, musical identity folds and review. It never reads the filesystem.
+The library owns tracks, the association of assets with tracks, releases, [recording links](metadata.md#recording-links), joins, musical identity folds and review. It never reads the filesystem.
 
 Inventory tells the library what changed through one contract that inventory defines: assets published, an observation replaced, an asset gone missing, and a present asset identified as a missing one. The library applies each inside the transaction that records the change, so that a playable asset is never visible without its track and a fold is never half applied. Neither writes the other's tables.
 
@@ -121,10 +121,10 @@ A file copied and then removed from its old place is indistinguishable from a mo
 
 Playlists, queues, corrections and listening facts refer to tracks, so a track is what has to survive. A track has one or more **representations**: the assets that can play it. An asset represents one track.
 
-A new asset joins an existing track when location and tags single one out, and otherwise starts a track of its own in a release chosen by [metadata.md](metadata.md#releases).
+A location narrows the candidates. A new asset can join a track only when the evidence singles out the same release track and no stronger evidence contradicts the association. A shared recording alone cannot establish this. Otherwise start a track of its own in a release chosen by [metadata.md](metadata.md#releases).
 
 - **At the same location.** Join when unambiguous track tags agree and no stronger evidence contradicts them. Equal technical properties alone may suggest a [review](#review). Contradictory title or artist evidence must never silently redirect a playlist.
-- **In the same directory.** A file joins a track that has, or last had, a representation in that directory with equal track tags. This covers a FLAC placed beside an MP3 or replacing it under a new name, in whichever order the scans saw the two.
+- **In the same directory.** Look for a track that has, or last had, a representation in that directory with equal track tags. A FLAC can join an MP3 of the same release track in either scan order. Evidence of a different release rules out the join even if the tags used for comparison agree.
 
 The **technical properties** are codec, sample rate, bit depth, channels and sample count, and they are equal only when the probe established each of them exactly. The **track tags** are album, disc number, track number, title and artist. Album and title must be present with one value each, numbers are compared as numbers with absent equal to absent, and text is compared exactly after Unicode normalisation and trimming. If more than one track qualifies, the file joins none.
 
@@ -132,13 +132,13 @@ Record why a representation joined, expose the evidence and provide a visible wa
 
 An unambiguous match under the asset continuity rules identifies a moved file. When it contradicts a provisional join, reconsider that association before making any musical decision. An asset that moves while another representation remains must not take the old track, its release, corrections or history into an unrelated release. Reattach the moved representation where evidence is unambiguous. Otherwise preserve the existing track and present the conflict for review.
 
-A track's identifier never derives from its tags or position, and correcting them leaves it unchanged. A listening fact records the track, release and asset that actually played, and a playlist or queue entry records its track with an optional preferred representation. Media inventory never rewrites either (EP-1, EP-5). Until playback defines how a representation is chosen (M3), a track displays the properties of its lossless representation where it has one, and otherwise of the one recorded first.
+A track's identifier never derives from its path, tags, position or recording link. Correcting them leaves it unchanged. Inventory never rewrites [saved selections](domain.md#playlist-and-queue-semantics) or [listening facts](history.md#plays). Until playback defines how a representation is chosen (M3), a track displays the properties of its lossless representation where it has one, and otherwise of the one recorded first.
 
 A track that is unavailable or missing stays where a playlist or album lists it, marked, and does not stop the rest from playing.
 
 ## Folding
 
-Inventory owns aliases for file occurrences. The library independently decides whether a provisional track and an older track refer to the same release position. Moving an asset or grouping editions never suffices on its own. A track with another present representation cannot be automatically folded away.
+Inventory owns aliases for file occurrences. The library independently decides whether a provisional track and an older track refer to the same release position. Moving an asset or grouping editions never suffices on its own. Both automatic and administrator-confirmed folds must preserve release track identity. A fold cannot redirect references to a different appearance of the recording (DEC-36). A track with another present representation cannot be automatically folded away.
 
 An old asset identifier resolves to the present asset. Fold a missing track only when its representations have gone and the evidence establishes one successor in the same release context. Fold an empty release automatically only when all its tracks continue into a single compatible release. Keep ambiguous splits explicit. Each owner resolves its own aliases, checks for cycles and records the evidence in the same transaction.
 
@@ -152,7 +152,7 @@ Keeping the older identifier as the survivor was rejected because the present tr
 
 A review candidate pairs a missing track with a present asset of another track when the two share a whole-file digest, an audio digest, or the album, disc number, track number and title. Exactly equal technical properties also count, for a present asset first seen after the missing one was last seen; among files that coexisted they are too common to mean anything. A file that replaced a representation at its location without joining its track is a candidate for that track whatever it shares. Candidates are raised when either side changes, so the order of scans does not decide whether one appears. A track that is only unavailable raises none.
 
-Candidates are grouped by the release of the missing tracks, and show the locations, states and evidence on both sides, in agreement and in conflict. An administrator confirms or rejects a group in one action, with exceptions for single tracks. Confirming folds each missing track into the track of the present asset. A rejection is remembered while its evidence is unchanged. A candidate lapses when its track is playable again or the present asset has gone.
+Candidates are grouped by the release of the missing tracks, and show the locations, states and evidence on both sides, in agreement and in conflict. An administrator confirms or rejects a group in one action, with exceptions for single tracks. Confirmation applies the [folding rules](#folding) to each selected pair. Exclude other release appearances from a group confirmation even when their audio matches. A rejection is remembered while its evidence is unchanged. A candidate lapses when its track is playable again or the present asset has gone.
 
 Every decision records its actor, reason and the versions of the evidence it was made on, is refused if that evidence has since changed, and requires the administrator role on the server (PP-8, PP-9). Nobody has to answer: an unanswered candidate leaves the old track missing and the new one playable.
 
@@ -174,5 +174,5 @@ Neither action is needed for the library to look right, since music that is miss
 - A file that is moved, retagged and re-encoded in one step shares no digest with what it was. It appears as new music, and a review is raised only where tags or exact technical properties still agree.
 - Re-encoding changes the audio digest. A re-encoded file keeps its track through the location and directory rules and is a new asset.
 - An album replaced by different files in a different folder is a review, not an automatic change.
-- When an edition is deleted while another stays, the deleted edition's tracks are missing and a review offers the remaining edition. Nothing falls back to another edition by itself before recordings are identified (Q-04).
+- When an edition is deleted while another stays, the deleted edition's tracks are missing. Even a known recording match on the remaining edition is only a suggested alternative. Replacing a playlist entry requires an explicit edit.
 - A first import and a full verification read the whole collection once. What that costs on the operator's collection is unmeasured (Q-14).
