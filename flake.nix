@@ -25,6 +25,7 @@
             pkgs.lychee
             pkgs.nixfmt
             pkgs.nodejs
+            pkgs.postgresql_18
             pkgs.protoc-gen-connect-go
             pkgs.protoc-gen-go
           ];
