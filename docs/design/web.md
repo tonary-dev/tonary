@@ -21,7 +21,17 @@ Dependencies beyond React are chosen in DEC-24: a router, a query layer over the
 - **Artists** and **artist:** the album artists, and for one artist the releases described in [metadata.md](metadata.md#artists).
 - **Library status:** each media root with its state and scan progress, and the files that failed with their errors. This is where an administrator starts a scan.
 
-Search, playback, editing and review are added by the deliverables that own them.
+Search, editing and review are added by the deliverables that own them.
+
+## Views in M3
+
+- **Player:** always present once something has been played. It shows what is playing with its artwork, the position, and controls for play, pause, previous, next, seek and volume. It shows the reported state, and a command that has not yet taken effect as pending ([sessions.md](sessions.md#sessions)).
+- **Queue:** the entries that played, the current one and those to come, with removal, reordering and clearing, and bringing back the queue that the last play replaced. An entry that cannot play here is marked with the reason.
+- **Play actions:** every album and track offers play, play next and add to queue, and the first is what a plain press does. Whether play replaces the queue or inserts into it is the listener's setting, and replacing is the default ([sessions.md](sessions.md#queues)).
+- **Zones:** where the listener has more than one zone, which one this client controls, and moving a session between them.
+- **History:** the listener's own plays, newest first, with how much of each was heard, and removal.
+
+The tab that plays keeps playing while the listener moves between views. Only one tab of a browser plays, and the others show and control the same session.
 
 ## What every view does
 
