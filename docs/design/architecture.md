@@ -49,6 +49,41 @@ No module should write another module's tables or mutate its owned entities thro
 
 Use direct calls for immediate operations. When two changes must be visible together, give the application operation one transaction. Inventory publishes an observation and the library associates it with a track inside that transaction. A failed association leaves neither visible. A later album grouping change cannot alter a stored queue. Inventory resolves asset aliases. The library resolves musical references and applies membership corrections.
 
+## Application structure
+
+Find the decision that changes and trace a caller to the operation that applies it. For example, the library ranks available transfers when the listener has no preferred source. Playback control records the chosen version once. Changing the ranking tomorrow should leave yesterday’s queue intact.
+
+Keep a feature’s rules, persistence code and tests close together. These examples illustrate DEC-01 within the existing Go module. They are starting points, and directory names carry no architectural meaning of their own. Use a simpler arrangement when it keeps the decision with its owner. Split a package when its callers need independent changes or its dependencies spread into unrelated work. Update the examples when a better pattern emerges.
+
+| Location | What belongs here |
+| --- | --- |
+| `cmd/tonary-server` | Read process arguments and environment, start the server, handle signals and report a safe exit reason. |
+| `internal/server` | Construct the application from explicit dependencies, assemble its HTTP handler, order startup and shut down the work it starts. |
+| `internal/serverinfo` | Serve the version supplied by the running binary. |
+| `internal/identity` | Resolve a principal, manage sign-in sessions and apply revocation. Each protected operation checks what that principal can do. |
+| `internal/inventory` | Open files under configured roots, control scans and publish changes to asset evidence. |
+| `internal/library` | Interpret observations, manage releases and tracks, and resolve a listener’s choices. |
+| `internal/playback` | Own zones and queues, authorise playback plans and accept execution reports. |
+| `internal/history` | Record private plays from accepted evidence and handle their removal. |
+
+### Add a protected read
+
+Give the owning package an operation that checks authority and reads the data. A leaf service such as server information can keep its handler in the same package. When translation would bring Connect into otherwise independent library code, a package such as `internal/library/libraryapi` can keep it separate. The server supplies the library to the adapter, so the library works in its own types and has no dependency on server assembly.
+
+Mount the handler through the server’s protected registration path. The server owns the exceptions that allow sign-in to begin and complete. New product routes require authentication by default. A request for an unknown API or media route must never fall through to the web application.
+
+Exercise the HTTP handler assembled for the production binary. Check anonymous refusal and a permitted read through the generated client. Keep query permutations with the owner. The [API design](api.md) defines how principals reach operations and how failures reach clients.
+
+### Import a file
+
+For another audio format, extend the probe, for example in `internal/inventory/probe`. Inventory supplies an already opened file. The probe returns bounded evidence, including repeated and unknown fields. The library decides how to interpret an artist credit. A change to that interpretation must work from stored evidence with the root offline.
+
+Finish the media read before opening a transaction. Inventory defines the [changes it publishes](library.md#ownership). The server supplies the library operation that applies them, so inventory can call it without importing the library. Each owner writes its own tables within the publication transaction. Test a failure during association, inspect what committed and retry. An unchanged playable file with stored observations must still acquire its track when the library first processes it.
+
+### Add a web view
+
+The web entry point mounts the application. As the shell grows, `web/src/app` could hold navigation, generated client transport and the query cache. Group views, queries, styles and interaction tests by feature, for example browsing under `web/src/library`. Keep the inspected version in the view. [Playing and saving](web.md#album-experience) each invoke their own server operation.
+
 ## From album to output
 
 1. The library applies the listener’s [preferences](metadata.md#choosing-a-version) and returns the album, its track lists, available sources and the reason for the indicated selection. A listener can choose another. A choice records a preference only when requested.
@@ -100,6 +135,8 @@ Media access resolves authorised asset identifiers within configured roots. Avoi
 ## Configuration, operations and deployment
 
 Linux is the server and native player target. Provide a container image for the server, a systemd-friendly execution model for bare metal and a documented Kubernetes deployment. The first-party player must work on an ARM64 Pi 4B and an x86-64 Linux host; exact supported distributions and packaging are open.
+
+Ship the server and its matching Vite build together in the server image. Exercise the built files through that server in browser scenarios. Package the Linux player separately. It receives authorised execution inputs, controls the output and reports observations. It needs neither the library mount nor database credentials. Keep transport experiments out of the production dependency graph until the operator chooses a binding.
 
 Server deployment should use read-only media mounts, configurable persistent application storage and explicit database connectivity. Avoid host networking and elevated privileges for the server unless a specific optional integration documents the requirement. Configure listen and advertised addresses separately when needed. Discovery traffic is an optional adapter, not a core networking prerequisite.
 
