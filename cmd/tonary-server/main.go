@@ -8,11 +8,10 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/tonary-dev/tonary/internal/serverinfo"
+	"github.com/tonary-dev/tonary/internal/server"
 )
 
 func main() {
-	// Loopback by default: there is no authentication yet.
 	listen := flag.String("listen", "localhost:8080", "address to listen on")
 	webDir := flag.String("web", "web/dist", "directory holding the built web client")
 	flag.Parse()
@@ -22,11 +21,8 @@ func main() {
 		version = info.Main.Version
 	}
 
-	mux := http.NewServeMux()
-	mux.Handle(serverinfo.NewHandler(version))
-	mux.Handle("/", http.FileServer(http.Dir(*webDir)))
-
-	server := &http.Server{Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	handler := server.NewHandler(version, http.FileServer(http.Dir(*webDir)), nil)
+	httpServer := &http.Server{Addr: *listen, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	log.Printf("tonary-server %s listening on %s", version, *listen)
-	log.Fatal(server.ListenAndServe())
+	log.Fatal(httpServer.ListenAndServe())
 }
