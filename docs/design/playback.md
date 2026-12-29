@@ -1,6 +1,6 @@
 # Playback and audio infrastructure
 
-**Status:** direction for the engine and endpoint work in the [roadmap](../product/roadmap.md), chiefly M5. Sessions, queues and browser playback (M3) are designed in [sessions.md](sessions.md). The fidelity contract and the routed-network rules restate binding principles (PP-6, PP-7); policies, processing stages and endpoint approaches are proposals or later-milestone scope, and DSP, plugins and synchronisation belong to later work (M9).
+**Status** — Proposed execution design under DEC-31 and DEC-32. [Sessions](sessions.md) owns the common control model. [The roadmap](../product/roadmap.md) owns delivery order.
 
 ## Goals
 
@@ -8,19 +8,19 @@ Reliable, predictable playback with explicit control over signal fidelity, audio
 
 ## Playback control
 
-Playback control owns zones, sessions, queues and policy, and decides what should play. [sessions.md](sessions.md) specifies it, with the browser as the first kind of zone: intent kept apart from reported state, generations that fence stale reports, queue edits that compose, and what happens across restarts.
+Playback control owns zones, sessions, queues and policy. A web controller can target a native output without decoding any audio.
 
-An engine joins those sessions and queues unchanged. What it adds is the requested fidelity policy on a session, and hardware state that playback control must not assume: after a restart nothing resumes at an unsafe volume or on the belief that an output is as it was left. Endpoint disappearance, loss of source media and capability changes are recoverable or terminal failures under explicit policies.
+Treat an output change or restart as an invalidation of observed capabilities and volume. Establish a safe output state before authorising playback. A named profile belongs to a selected output and can never transfer implicitly to another one.
 
 ## Playback engine boundary
 
-The playback engine executes playback: it decodes, processes and transports audio to endpoints and reports what happened. Playback control owns sessions, queues, zones and policy, and decides what should play. The engine is swappable (REQ-11), so everything between the two passes through one engine API (DEC-13).
+The engine decodes, processes, transports and reports what happened. Control decides which release, occurrence, policy and continuation to authorise through one execution contract (DEC-31).
 
-An engine is the whole stack from decoding to delivering audio at its endpoints, including its transport protocol. Several engines can run at once, and each zone belongs to exactly one, so an engine for another protocol or device family is a second implementation of the same API rather than a plug-in inside the first. A browser zone is the exception: it belongs to no engine and fetches audio from the authorised media interface (DEC-17), under the same sessions and queues.
+An output has one executing engine at a time. Browser rendering later uses an authorised media interface directly under DEC-32.
 
 The API carries resolved playback plans, authorised access to the assets they name and transport commands into the engine, and capabilities, observed state, signal-path facts and diagnostics out of it. The engine holds no library, queue or user state and reads no application tables; whatever it needs arrives through the API. Playback control in turn knows nothing of codecs, buffers or the endpoint protocol beyond what the API reports.
 
-The same engine runs in two deployments under one contract: inside the server process, or as a sidecar process beside it. The contract therefore assumes neither shared memory nor a shared filesystem view, and every call can fail, time out and be retried as a remote call can. A conformance test suite exercises the contract, and an engine passes it in both deployments. The API's encoding and its in-process binding are open until the two prototype engines in M5 have shown what they need from it.
+Choose one production binding from the evidence. Compare both prototypes on preparation, start, cancellation, state and diagnostics using the same inputs. A lost reply leaves an uncertain result. Reconcile by execution and command identifier before retrying. A second deployment mode needs an observed reason and must preserve the same contract.
 
 ## Capability model
 
@@ -61,7 +61,11 @@ Use bounded queues, explicit time bases and sample positions. Avoid using wall c
 
 ## DSP and filters
 
-Support named, versioned processing profiles assignable to zones. Proposed processing stages include parametric EQ, convolution filters (including imported room-correction filters), gain, headroom, channel mapping, delay, crossover, resampling and VST3 plugins. Stage order, placement, sample format, channel mapping and latency are explicit. Start with an ordered chain; introduce a general graph only for real branching or routing requirements.
+An output can have a named, versioned processing chain. Show effective order, headroom, gain, sample format and bypass state. Keep the selected profile separate from whether the renderer actually applied it. Verify the active output before enabling correction. Where headphones and speakers share a DAC, the DAC identity alone cannot establish which one is connected. Require explicit selection if that distinction cannot be observed.
+
+Start with a saved headphone response. Establish its authorised source, intended model and revision, representation and expected response under Q-10. Verify a known signal against independent reference values at several frequencies and sample rates, check level and clipping, bypass and switch outputs. Do not imply equivalence to a named commercial preset from its label. A strict plan with active processing is refused. A failed configured correction must be visible.
+
+Candidate stages include parametric EQ, gain, convolution, resampling, channel mapping and delay. Consider third-party hosts only when a concrete profile cannot otherwise be delivered.
 
 Represent plugin capability and configuration separately from the playback session. Presets should be portable where the plugin and its format allow. Verify parameter validation, state persistence, plugin latency and sample-rate/channel changes. Treat third-party native plugins as executable code; use an isolated host with bounded resources, controlled filesystem and network access and a defined crash policy. Do not silently bypass a failed configured filter unless the user selected that behaviour.
 
@@ -73,7 +77,7 @@ The first-party player is a Linux daemon with a narrow responsibility: accept au
 
 Use a native transport designed for routed IPv4 and IPv6. Explicit endpoint registration and DNS or address configuration must work without mDNS or broadcast. A registered identity survives address changes. Document connection direction, ports, encryption, authentication and failure behaviour. Consider endpoint-initiated connections for deployments with restricted inbound connectivity, but do not commit to a transport before prototyping.
 
-Prefer adopting an open protocol to designing one. [Sendspin](https://github.com/Sendspin/spec) and [OAAT](https://github.com/Tune-Audio/oaat) are the candidates, and M5 prototypes an engine on each and chooses on measured behaviour (Q-07). A custom protocol is considered only if both fail a requirement in this document. Evaluate buffering, cancellation, gapless behaviour, timestamps, reconnect handling, TLS, implementation cost and future synchronisation. Avoid custom UDP reliability or a custom clock protocol unless requirements justify them.
+Compare Sendspin and OAAT in the early experiment under Q-07. Measure timing, buffering, reconnect, authentication, cancellation and gapless behaviour. Include the cost of integration. Consider a custom transport only after documenting a requirement both fail.
 
 The public client API and the native audio transport serve different needs. A browser or future mobile client can stream audio through a dedicated authorised media interface. Browser playback should not inherit the same bit-exact guarantee as a verified native hardware path.
 

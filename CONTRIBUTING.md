@@ -44,15 +44,33 @@ All work starts from a GitHub issue. An issue carries exactly one kind label:
 | `kind/task` | A change one attempt can finish and verify | A merged pull request |
 | `kind/design` | A decision or design to settle before work is filed | A change to `docs/design/` or the decision register, and the issues that follow from it |
 | `kind/spike` | One question that needs an experiment | A report in `docs/spikes/` that recommends a decision |
-| `kind/epic` | A parent that groups other issues | Nothing of its own |
+| `kind/epic` | A feature or outcome with tasks or smaller feature epics underneath it | Observable behaviour demonstrated by the feature, with a named test or operator observation |
 
-The body says what is wrong or missing, names the roadmap deliverable and the `REQ`, `DEC` or `Q` entries that apply, and ends with a line that begins exactly `**Done when:**` followed by criteria a test or a reader can observe. An issue that depends on another uses GitHub's blocked-by link, not prose. The `Priority` field orders the work.
+Put work under the most specific applicable epic. Every issue says who needs what, the milestone and applicable requirements and decisions. Finish with one line beginning **Done when:** and observable criteria. Use actual GitHub blocked-by relationships for prerequisites. The Priority field orders ready work.
+
+### Deliver a feature
+
+Name an ordinary use and the failure that would fool a plausible implementation. State the starting condition, user action and result in the feature epic. Identify the child that will demonstrate it through the real application. A parent that integrates several features needs a scenario crossing those boundaries. It should add one observation that none of its children can establish alone.
+
+Plan the smallest useful slice first. The task connecting the final necessary parts ships the executable scenario alongside the behaviour. Where an existing task already connects them, amend that task. When wiring is substantial, give it an ordinary implementation task with explicit dependencies on only the leaves it uses. Never make a child wait for its own parent. Work that can use a settled contract may proceed in parallel. A mock of another child does not establish integration.
+
+Kindling closes an epic from the closure of its children, including work closed as not planned. It does not execute the epic's criteria. Keep a link from the epic to the task and test that establish the outcome. If that task is split, moved or cancelled, transfer the obligation to a child and verify the link first. Review the actual test and recorded result before counting the outcome towards a milestone. An epic that closes without evidence leaves an unmet milestone criterion.
+
+Operator-only evidence belongs to a separately identified operator-owned child kept open until observed. Keep real hardware and personal data out of automation. Record only a sanitised outcome. Do not use automatic closure as proof of a listening trial.
+
+### Keep the feedback loop short
+
+Use the narrowest boundary that can disprove the likely mistake. Keep most permutations with the owner. Cross real boundaries once per distinct feature risk, using a tiny deterministic collection and a temporary database. Exercise production route registration, authorisation, persistence and composition. Substitute an issuer, storage fault or rendering device at the external boundary. Assert the resulting state through a second client, reopened store or captured output. Use a real browser for a workflow whose risks include generated bindings, navigation or interaction.
+
+Run automated checks through `nix develop -c scripts/check`. Keep the default suite offline. Reuse immutable, generated inputs across cases and isolate mutable state. Synchronise on observable state with a deadline. Avoid arbitrary sleeps and external services. Measure the warm full check before and after adding an expensive category. Investigate the slowest repeated setup before multiplying processes. A timing target needs representative runner measurements.
+
+For an experimental result, record the exact question, alternatives, disqualifying evidence and decision it informs. Link follow-up work and keep implementation behind the decision it needs. Do not treat a successful prototype as a production dependency.
 
 Mention problems you notice elsewhere as follow-up issues, without acting on them.
 
 ## How changes are made
 
-[Kindling](https://github.com/katl-dev/orchestrator) develops the repository from its issues; until its instance for this repository is running, changes are made by hand as described at the end of this section. Kindling plans an issue, runs an agent on it in a sandbox built from the commit's development shell, runs `scripts/check`, opens the pull request, has the change reviewed by a different model family, and merges it once the review approves and CI is green. Agents hold no authority: they change files in their worktree and return a result, and kindling carries out every side effect. An attempt that cannot finish says what it needs, and kindling escalates to the operator what a rule cannot settle.
+[Kindling](https://github.com/katl-dev/orchestrator) takes work from the issue tracker. Each task must be implementable from the issue, governing decisions and owning design. Include affected callers, scope exclusions and the observation that distinguishes correct behaviour. Kindling owns scheduling and publication for managed work. Its agents return results from isolated worktrees. Escalate unresolved product decisions to the operator.
 
 A change to [docs/north-star.md](docs/north-star.md) is a risky change and gets the stronger reviewer.
 

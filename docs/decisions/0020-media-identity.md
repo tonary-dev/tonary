@@ -49,9 +49,9 @@ Those risks are weighed against what a safeguard costs every time (PP-10). Setup
 
 Recommend the [library design](../design/library.md). Allocate independent opaque root, asset and track identifiers in PostgreSQL (DEC-02). Bind a root to its configured path, rebind it only on the operator's instruction and place nothing on the source (PP-2). Recognise a root that has recorded files by one witness among them, treat a root without one as unavailable, and accept absence only where a recognised root was enumerated.
 
-Publish a new file as soon as it is probed, with its own asset and track, and read its bytes in the background. Recognise a file as a recorded asset on equal whole-file bytes or equal encoded audio: in place at the same location, and by a fold when exactly one missing asset and one later arrival share the evidence. A fold makes the gone identifier an alias of the present one, for the asset, its track and an emptied release, and can be withdrawn.
+Publish after probing. Equal bytes or equal encoded audio can establish a unique asset move. A different release position or another surviving representation requires a separate library decision. Keep the identities independent until its conditions hold.
 
-Hold references on tracks. Let a new file join an existing track at the same location or in the same directory when its technical properties or its tags single that track out, record why, and let an administrator separate it. Raise what remains as a review grouped by album, whose confirmation is the same fold.
+Hold references on tracks. Follow [track continuity](../design/library.md#continuity-of-tracks) and [folding](../design/library.md#folding). Preserve explicit decisions and review ambiguous cases as a group. An album view is independent of these changes.
 
 ## Evidence
 
@@ -67,9 +67,9 @@ The operator configures paths and nothing else. A wrong first mount, or a tree s
 
 New music is browsable as it is probed, on every scan. A moved file is new music until its bytes are read, and what referred to it is missing for that time; after a reorganisation of the whole collection that is as long as the collection takes to read. Initial hashing and full verification read everything once. A replacement that preserves length and timestamps escapes a quick scan.
 
-Retags, renames and moves are followed without anyone acting where the format has an audio digest. A better copy at the same location or in the same folder keeps the track and is a new asset. A mistaken join can play another rendition of a title until an administrator separates it. An album replaced by different files in a different folder, and identical copies of which some vanish, need one answer per album.
+Exercise copies, retags, replacement, renames, partial moves and identical audio on distinct releases. A plausible but incorrect reassignment must be observable and reversible before it can be automatic.
 
-Every identifier can be an alias, so every reader of an asset, track or release resolves it first, and what was attached to a folded entity is reached through its survivor. This is a narrow merge with one direction. General merge and split policy remains with DEC-03 and Q-04. Backups must preserve identities, aliases, associations and decisions (EP-5).
+Inventory and library resolve their own aliases. Consumers ask the owner to resolve references. Preserve all evidence and decisions through restore (EP-5). General merge and split policy remains with DEC-03 and Q-04.
 
 ## Revisit when
 

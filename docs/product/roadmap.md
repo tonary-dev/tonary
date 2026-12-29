@@ -1,113 +1,90 @@
 # Delivery roadmap
 
-**Status:** plan. This is the only document that says what is built in which order. Deliverable contents are direction, not commitments; the exit conditions say what each must demonstrate.
-
-Deliverables are demonstrable product outcomes, not calendar commitments. Each is built as small vertical slices spanning backend, UI and tests, tracked as GitHub issues, and each leaves the application usable. A research spike answers a specific question and may produce disposable code.
+**Status** — Plan. This file owns delivery order and the evidence for each outcome. The [vision](vision.md) sets the long-term direction. The [decision register](../decisions/README.md) says which choices are settled.
 
 ## Current focus
 
-**M0 and M1.** Update this section when the focus moves.
+**M1 and M2 together, with early experiments for M5.** Work towards one signed-in listener finding a particular edition on a phone and hearing the whole album through one routed Linux player. The first everyday trial uses a Pi 4B and external DAC. The first follow-up is a saved headphone correction profile from M9.
 
-## M0 — Groundwork
+The order below sets priority. Existing milestone identifiers stay stable so links and issue references survive a change of order. A milestone describes an outcome demonstrated by one or more feature epics. A task waits only for work it consumes. A later feature can move forward when it removes an observed obstacle to listening.
 
-Runs alongside M1 and has no user-visible outcome of its own.
+## What counts as an MVP
 
-- Repository, development shell, `scripts/check`, CI and workflow. Done when CI passes on `main`.
-- Protobuf, Connect and React toolchains in the development shell and in `scripts/check` (DEC-09, DEC-14).
-- A small representative library fixture with duplicates, awkward credits, conflicting tags, multiple editions and corrupt or unavailable files, generated deterministically from synthetic audio.
-- A decision record for the initial media-root, asset and release-track identities and the evidence used to recognise a relocated file (the identity part of Q-03), without implementing a complete knowledge graph.
+At the first everyday release, someone can sign in, choose an album by name or from a small local selection, play it on an explicitly enrolled endpoint, control it from another client and recover from a disconnection. This works while a rescan runs and with every optional provider disabled. The listener can tell which edition and output they got, what processing occurred and which parts of the signal path are unknown.
 
-**Exit:** `scripts/check` builds and tests Go, Protobuf and web code in CI, tests can generate the fixture library, and the identity decision is recorded.
+Demonstrate that sequence in the target installation. Include an album with continuous transitions, a multi-disc album, two editions with a shared track and a cold start with no history. During ordinary sessions record what required intervention, prompted a return to another player or left the listener unsure. Resolve failures of the stated outcome before declaring the MVP usable. Prioritise other work by what those sessions reveal.
 
-## M1 — Import and browse a library
+## M0 — Evidence that guides the first release
 
-- Configure several read-only media roots, local or NFS, as one library (DEC-15) and scan representative formats into persistent state. Rescans converge; failures are surfaced; unavailable storage is distinguished from deletion.
-- Serve albums, artists, tracks, artwork and scan status through the API. Every operation takes a principal from the start; until M2 a development deployment supplies a fixed one.
-- Browse the library in a basic responsive web application.
-- Publish an OCI image and a plain Kubernetes manifest, and run it in the cluster against the real library without ingress (DEC-19).
+These experiments run alongside delivery. Each has a named decision and a stopping point.
 
-**Exit:** the operator's real collection is scanned from its read-only mounts and can be browsed in the web app. The music files remain unchanged.
+| Question | Evidence and decision point |
+| --- | --- |
+| Can a new feature reach the application quickly and reliably? | Run a small synthetic scenario through the production composition and measure the full check twice with warm dependencies. Establish a baseline before multiplying fixtures or processes. |
+| How does the server stack handle a first persistent feature? | Use DEC-02 and DEC-14 for one indexed album, an authenticated read and a cancelled scan. Record the cost of adding a state and checking the change. Revisit the stack only if the evidence warrants it. |
+| What can be recovered after an upgrade? | Settle Q-03 before the first schema. Exercise a populated upgrade, failed migration and restore before keeping personal data. |
+| Can both transport candidates deliver what matters? | Start Q-06 to Q-08 with the same two short lossless tracks, an explicit routed address and a changed or interrupted output. Compare Sendspin and OAAT on the same evidence before fixing the engine contract. |
+| What must a queue know about an output? | Rehearse an edit during preloading, a lost reply and reconnect with the two prototypes before freezing M3 progression. Establish the command, state and cancellation facts each needs. |
+| What will break as other features arrive? | Trace a second controller, an unassigned room listener, a corrected track with two encodings and a processed output through the proposed ownership boundaries. Settle only decisions that change the next slice. |
 
-## M2 — Users, groups and OIDC
+## M1 — Find the right edition
 
-- Sign in through direct OIDC with a browser session; link stable internal principals to issuer and subject (DEC-16).
-- Map identity-provider groups to the administrator and listener roles through operator configuration, and enforce them on the server for every read and command.
-- Remove the fixed development principal from deployed configurations; the deployment gains its ingress.
+Start with the [album experience](../design/web.md#album-experience) and a synthetic read-only root. Find a FLAC album by title or credited artist, see its artwork or a placeholder and inspect the ordered tracks. Publish the first results while import continues. Extend to multiple roots, MP3, unsuccessful probes, rescans, artwork and marked unavailable music. Report unsupported formats. Choose additional formats from observed need.
 
-**Exit:** two people sign in with their own identities, only an administrator can start scans and manage the library, and unauthenticated requests are refused, including for artwork.
+Bring related releases together in an album view. Compare the track sequences, pressings and available transfers, choose a preferred version and correct a grouping without reorganising files. Keep manual choices after restart and import. Protect identities through ordinary retags and unambiguous moves. Preserve distinct editions. Defer speculative matches that would require an unavailable undo path. Include recovery from interrupted work and a way to tell which source failed.
 
-## M3 — Local web playback
+**Exit** — Save a preferred transfer, import another copy and select a different version for inspection without changing that preference. Find the intended edition in the responsive web client while import continues. Interrupt a scan, lose a root, restart and restore the root. Confirm the original references still work and the source tree is unchanged. Repeat on the operator's collection once M2 permits it. Record first useful result, subsequent scan cost and incorrect groupings privately.
 
-- Build sessions and queues in playback control, with the browser as a kind of zone that streams from an authorised media interface and reports its state (DEC-17).
-- Play, pause, seek, skip and edit the queue from the web app, with state coherent across tabs and clients. Gapless where the browser allows; browser playback makes no bit-exact claim.
-- Record listening events per user as observed playback facts, so that the open definitions of completion and skip (Q-12) can be applied later.
+## M2 — Share the library safely
 
-**Exit:** a signed-in user opens the web app, queues albums and listens in the browser, and their listening history reflects what actually played.
+Build direct sign-in alongside the first read. Authenticate every product entry point. Map issuer and subject to durable users, apply group roles and distinguish private data from library administration. Use a controlled identity provider in tests. Production configuration has no fixed-user mode.
 
-## M4 — Library management, tagging and grouping
+**Exit** — Two people can reach the same collection. Only an administrator starts scans or sees paths. Signing out prevents further protected reads, including artwork. Restore a populated database with an empty cache and verify identities and permissions. Deploy against read-only mounts with operator approval once these protections hold.
 
-- Correct album, track and artist metadata by hand, with provenance and locks, stored in the database and never written to source media. Merge and split artists with stronger safeguards than display-field edits.
-- Create playlists, and browse groups with explicit membership (DEC-04).
-- Add MusicBrainz as the first external adapter: match releases, show candidates and conflicts with their evidence, and apply them only on review (DEC-03, DEC-18).
+## M3 — Choose and control an album
 
-**Exit:** the user can take poorly tagged material, inspect and improve it, organise artists into browse groups and keep those corrections through rescans and relocation without writing source media.
+Use the M1 web client as a controller. Select an output, start an album, pause, resume, seek, skip and inspect the queue from two clients. Show pending intent, observed state and intelligible failure. Store the queue, return paused after restart and keep private history from reported playback. Exercise the first small local recommendation from M6 here.
 
-## M5 — Remote endpoint playback on one device
+Use one controlled renderer for fast tests and a working native prototype for integration. Validate the queue handover contract before adding more players. Browser rendering and multi-tab player election follow under DEC-32, DEC-28 and DEC-29. Session transfer can follow independently.
 
-- Build the verification harness (DEC-12): a virtual-machine test that captures the samples submitted to an ALSA loopback device and runs server and player across a routed IPv4 and IPv6 topology with multicast disabled.
-- Prototype two playback engines with their players in that harness, one on Sendspin and one on OAAT, and compare bit-exactness, gapless behaviour, reconnects, authentication and resource use (Q-06, Q-07). The operator chooses; the losing prototype is deleted.
-- Fix the playback engine API from what both prototypes needed (DEC-13). The chosen engine passes its conformance tests in the server process and as a sidecar.
-- Register an endpoint explicitly, bind it to a zone and play, pause, seek and stop FLAC under the sessions and queues from M3, with a signal-path view.
+**Exit** — Two clients agree about the selected occurrence and what played. A delayed report after a seek cannot rewind the session. Removing the prepared next entry has a defined audible outcome. A failed start produces no fictitious play. A retry produces no duplicate play.
 
-**Exit:** a known file reaches the virtual machine's audio device bit-exact across a routed network, verified by the harness. Adapting the player to the Raspberry Pi and verifying it on real hardware follows as a separate step led by the operator.
+## M5 — Listen in a real room
 
-## M6 — Discovery and recommendations
+Select the transport with the operator from the M0 evidence. Deliver one native Linux path, initially FLAC to integer PCM. Include explicit registration, authenticated device identity, volume safety, strict fidelity, continuous same-format album transitions, route diagnostics and recovery. Start with a single authorised owner for the trial zone. Decide the minimum attribution and control rules under Q-12 before storing room history.
 
-- Provide rediscovery surfaces from the library and listening history: unplayed albums, recently added material and forgotten favourites.
-- Add search by intent, and radio sessions with explicit seeds, meaningful novelty and diversity controls and album-aware continuation.
-- Evaluate audio analysis, text and audio embeddings and optional model providers against simple baselines (DEC-08, Q-11).
-- Measure recommendation relevance, coverage, explanation quality and time to find something to play.
+**Automated evidence** — Capture samples at ALSA submission over routed IPv4 and IPv6 without multicast. Detect an altered sample, a gap across a compatible transition, an unsupported strict path, a broken route and a stale reconnect. Exercise source loss separately from route loss. Demonstrate recovery or a precise failure.
 
-**Exit:** discovery provides repeatable value beyond alphabetical browsing and recent history, including when AI providers are unavailable. Users can control recommendation and privacy settings.
+**Exit** — The operator demonstrates the MVP sequence above on the real routed Pi and DAC, including a control device on a separate network. Record the verified boundary and downstream unknowns. VM evidence alone leaves this exit open.
 
-## Later
+## After the everyday trial
 
-These follow M6. Their order is not decided, and a piece moves earlier when a concrete need arises.
+Choose the next outcome by the observed cost to listeners and operators. The order within an area can change. The named first follow-up is the exception.
 
-### M7 — Everyday reliability and operation
+### M9 — Hear the intended correction on the intended output
 
-- Implement reliable gapless playback for supported formats, persistent queue behaviour and clear recovery after network interruptions or server restarts.
-- Add smart-playlist rules and a shared and personal browse group experience.
-- Expand format support according to the real library; introduce configurable format selection and required transcoding.
-- Deliver the trusted-proxy identity mode and finer group-mapped permissions (REQ-08).
-- Document storage configuration, backup and restore, migrations and meaningful diagnostics.
+First, apply a named headphone preset to one output, adjust headroom, bypass it, switch outputs and return to the saved setting. Show the effective chain. Strict playback cannot apply the correction. Confirm the user's desired response against an authorised reference before promising equivalence.
 
-### M8 — Intelligent library
+Later consider convolution, third-party processing, synchronised rooms, specialised formats and BluOS or replacement Linux hardware. Each needs an observed use case and its own feasibility evidence.
 
-- Reconcile conflicts and relationships across several providers under user-configurable policy, with review and undo.
-- Improve duplicate and relocation detection and distinguish recording identity from release editions.
-- Expand browse groups and rule-based collections from observed UI needs. Support AI-assisted suggestions with reviewable evidence.
-- Establish metadata quality fixtures and evaluate against non-AI baselines.
+### M4 — Correct and organise without retagging
 
-### M9 — Audio processing and compatibility
+Save playlists, edit and lock fields, group artists without changing credits and undo decisions. Verify preservation through rescans and relocation. Add MusicBrainz candidates for review under DEC-18 after local edits and their precedence work. Investigate supported migration exports when loss of existing curation prevents adoption.
 
-- Introduce named DSP profiles, parametric EQ, convolution, channel mapping and resampling in response to real system requirements.
-- Validate signal path reporting and strict/processed fidelity policies.
-- Prototype isolated VST3 hosting on Linux, including state persistence and failure behaviour. Verify actual plugin compatibility and licensing (Q-10).
-- Evaluate a BluOS engine for the Node 2i; implement it if viable, or validate the planned Linux NUC replacement with the native player (Q-09).
-- Design and validate synchronised multi-zone playback based on measured clock behaviour and a stated fidelity trade-off. Expand multichannel and specialised audio format support.
+### M6 — Rediscover worthwhile music
 
-### M10 — Mobile and remote listening
+The MVP includes one local choice beyond alphabetical browsing. Offer playable albums with a truthful reason, including on first use. Compare time to choose, repeated suggestions and the listener's judgement with browsing. A missing history means that prior listening is unknown.
 
-- Provide native iOS and Android clients for remote control and personal listening.
-- Implement authorised remote streaming, configurable bandwidth-aware transcoding and reliable reconnection (Q-13).
-- Add offline downloads to authorised devices with explicit cache/storage policy and a designed offline authentication model.
-- Support platform playback controls, background playback and other mobile integrations as required.
+Expand into relationship exploration, personalisation, intent and album-aware radio when that baseline is useful. Compare optional analysis and AI with the same baseline. Preserve an independent local path.
 
-### Migration from Roon
+### M7 — Use more players and collections reliably
 
-Investigate lawful, available exports of Roon playlists, metadata corrections and listening history; no undocumented database dependency in the core product.
+Complete browser playback, broader format coverage and transcoding as needed. Extend recovery and diagnostics to new paths. Add smart playlists, shared and personal groups, trusted-proxy sign-in and finer permissions when demanded. Every earlier slice already owns its failure behaviour and recovery.
 
-## Release discipline
+### M8 — Reduce correction work
 
-Do not commit to deliverable-wide feature completeness at the expense of a usable slice. Each implemented feature includes tests of its domain rules and realistic failure cases. Measure baseline behaviour before optimisation. A research spike has an explicit question and an exit decision, rather than indefinite speculative implementation.
+Evaluate provider reconciliation, edition preferences, recording relationships, rule-based collections and assisted grouping against the frequency and cost of mistakes and manual work. Protect manual decisions and support reversal.
+
+### M10 — Take the collection away from home
+
+Deliver native mobile experiences, authorised remote listening and offline playback once the access, revocation, cache and network policies in Q-13 are settled.

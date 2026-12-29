@@ -22,7 +22,7 @@ A user is created at the first sign-in that maps to a role. A person the provide
 
 A user who can no longer sign in keeps their record, and what belongs to them is kept with it. Removing a user together with their data is an administrator's action, and is the only way either is deleted by someone else.
 
-The fixed principal of M1 is a user in everything that is recorded, with an identifier of its own and a name that says what it is. When a deployment moves to an identity provider, what the fixed principal did stays attributed to it, nobody can act as it, and an administrator can remove it like any other user.
+Tests run a controlled issuer through the same sign-in flow. No production setting supplies a caller identity.
 
 ## Signing in
 
@@ -37,7 +37,7 @@ Signing out ends the session in Tonary and shows a signed-out page. It does not 
 
 Letting the browser hold tokens, as a public client, was rejected. Images and audio are fetched by the browser's own machinery, which sends cookies and cannot send a token, so a cookie would be needed in any case, and a token within reach of scripts is one more thing to lose.
 
-One issuer is configured. The fixed principal and an identity provider cannot be configured together, and a deployment that has an ingress uses the identity provider (DEC-19).
+Configure one issuer for direct sign-in. Production startup refuses missing identity configuration (DEC-33).
 
 ## Sessions
 
@@ -66,7 +66,7 @@ A role comes from the groups in the identity token, read from a configurable cla
 | Browse and search the library, fetch artwork and audio | Yes | Yes |
 | Play, and control one's own zones, playback sessions and queues | Yes | Yes |
 | Read and remove one's own listening history and preferences, and see and end one's own sign-in sessions | Yes | Yes |
-| Read library status without filesystem paths | Yes | Yes |
+| Read library status without filesystem paths and manage personal edition choices | Yes | Yes |
 | Start scans and verification, read diagnostics with paths | No | Yes |
 | Review, separate, withdraw, purge and retire | No | Yes |
 | List users, end another user's sign-in sessions, remove a user | No | Yes |
@@ -77,7 +77,7 @@ Each row is enforced in the operation that performs the action, by the domain th
 
 ## Where a principal comes from
 
-The middleware in front of every API and media path asks one source for a principal: the fixed principal of M1, or a sign-in session. Trusted-proxy headers, device credentials and tokens for native clients are further sources behind the same seam, and nothing past the middleware knows which one answered.
+Every API and media path resolves the authenticated session or an explicitly authorised device identity. Enrolment grants only the device actions needed for an assigned plan. A device never inherits a user role.
 
 A request that stays open, a stream or a long download, is checked again while it runs and is closed when its session has ended.
 

@@ -4,7 +4,9 @@
 
 ## Structure
 
-Start with a modular server and a separately deployable Linux player. Distinguish application state, background processing and the latency-sensitive audio data path. The logical architecture does not imply a separate service for every box.
+The listener uses a web controller to select music and a room. Closing that controller must leave the native player able to continue the authorised session. An operator supplies read-only roots, PostgreSQL and sign-in configuration, then enrols one player at a known address. Additional workers, providers and discovery services are unnecessary for this path.
+
+Start with a modular server and a Linux player. The diagram shows responsibility and data flow. A process may contain several owners.
 
 ```mermaid
 flowchart TB
@@ -13,29 +15,31 @@ flowchart TB
     API --> Domains[Server domain modules]
     Domains --> DB[(Durable application database)]
     Domains --> Jobs[Background jobs]
-    Jobs --> Media[(Read-only media roots)]
+    Jobs --> Inventory
     Jobs --> Providers[Optional metadata and AI providers]
     Domains --> Playback[Playback coordinator]
-    Playback -->|engine API| Pipeline[Playback engine]
-    Media --> Pipeline
+    Domains --> Inventory[Media inventory]
+    Inventory -->|authorised source| Pipeline
+    Playback -->|resolved plans| Pipeline[Playback engine]
+    Media[(Read-only media roots)] --> Inventory
     Pipeline --> Native[Native Linux player]
     Pipeline --> Adapters[Other playback adapters]
     Native --> Output[Audio output]
     Adapters --> Hardware[External audio equipment]
 ```
 
-The diagram shows responsibility and data flow. It does not prescribe which host runs each audio stage or which party initiates a network connection. Those details follow the transport and processing design.
+A user request reaches an owning operation through the authenticated API. The operation checks authority at the effect. A player is separately enrolled. Its access to a source is limited to the authorised execution. It cannot browse the library or choose another file.
 
 ## Ownership
 
 | Boundary | Owns | Consumes / exposes |
 | --- | --- | --- |
 | Media inventory | Roots, scan status, locations, assets and their observations, availability, and which asset a file is | Read-only filesystem; probe results; asset lookup |
-| Library and reconciliation | Tracks and the assets that represent them, releases, artists, credits, source claims, resolved metadata, review, manual corrections | Asset changes reported by media inventory; provider adapters; resolved library views |
+| Library and reconciliation | Tracks, their representations, releases, credits, album membership, evidence, review and corrections | Inventory observations, stable references and album queries |
 | Curation | Browse groups, saved rules, playlists, user and shared membership | Library queries and stable musical references |
-| Listening history | Observed listen events, attribution, user preferences | Playback events and authenticated user actions |
+| Listening history | Reported plays, their origin, deletion and attribution | Validated reports from playback control, private reads |
 | Discovery | Candidate generation, features, recommendation policy and ranking | Authorised library views, history and curation queries |
-| Playback control | Endpoints, zones, queue execution, sessions, policy and reported state | Playable asset resolution; the playback engine API |
+| Playback control | Endpoints, zones, sessions, queue occurrences, output policy, playback intent and accepted observations | A chosen version and playable representations from the library, engine capabilities and reports |
 | Playback engine | Decode, processing, encoding, sample/timestamp flow and transport execution | Immutable playback plans and asset access through the engine API; output capabilities |
 | Identity and authorisation | Principal mapping, permissions, device trust policy | OIDC or trusted proxy, local roles and device credentials |
 
@@ -43,7 +47,17 @@ These boundaries are starting points, not a required module count. Combine close
 
 No module should write another module's tables or mutate its owned entities through a shared repository abstraction. Cross-domain queries may use explicit read interfaces or owned read models. Database constraints, transactions and joins are legitimate tools within a modular application; do not create network calls just to simulate module boundaries. Multi-domain transactions, where essential, have a clearly identified application-level orchestrator and documented invariants.
 
-An import or event dependency is a coupling decision. Keep domain contracts narrow and avoid importing a complete subsystem to obtain one DTO, error type or utility. Place abstractions at the boundary that needs them. Use direct calls for immediate operations and durable jobs or events when asynchronous semantics are real requirements.
+Use direct calls for immediate operations. When two changes must be visible together, give the application operation one transaction. Inventory publishes an observation and the library associates it with a track inside that transaction. A failed association leaves neither visible. A later album grouping change cannot alter a stored queue. Inventory resolves asset aliases. The library resolves musical references and applies membership corrections.
+
+## From album to output
+
+1. The library returns the album, its editions and the reason for the suggested edition. A listener can choose another. A choice records a preference only when requested.
+2. On play, playback control asks the library to resolve the selected version to ordered track references and any transfer constraints. It checks the zone permission and stores the queue once per command identifier. Repeating the command after a lost reply returns the same effect.
+3. For the next occurrence, playback control checks available representations of that track against the observed output and the requested policy. It authorises an immutable plan. Media inventory opens the selected source and checks for substitution at access time.
+4. The engine applies the plan or explains why it cannot. It may prepare authorised work ahead. It cannot invent a successor, change edition, relax fidelity or take over another output.
+5. Playback control validates the reporting device and execution, updates observed state and passes evidence to history. A stale report cannot rewind control state. A valid late observation may complete its own play without opening a new one. Persist the accepted observation and history effect together where loss between them would invent or discard a play.
+
+A restart loads durable intent and queue position paused. Re-establish device identity, output capabilities, volume and ownership before authorising more sound. A lost control connection is distinct from loss of the renderer. Optional metadata and AI providers are outside this path.
 
 ## Application API
 
@@ -69,7 +83,7 @@ Keep work that depends on mounted media scheduled where that media is accessible
 
 Keep the data path independent of metadata provider calls, AI requests and user-interface updates. Playback plans are resolved before execution and refer to authorised media, policy and endpoint capabilities. Stream data with bounded buffers, backpressure and cancellation. DSP or codec failures are propagated to the playback coordinator with meaningful diagnostics.
 
-A playback engine is swappable (REQ-11). Playback control reaches it only through the engine API (DEC-13), several engines can run at once with each zone belonging to one, and an engine runs either in the server process or as a sidecar under the same contract; [playback.md](playback.md) defines the boundary. This is the one module boundary that is a process-capable API from the start; EP-3 still governs the others.
+Use the execution boundary in [playback.md](playback.md) under DEC-31. Test replacement by running the same minimal plans against both prototypes. Keep one production engine and one binding until evidence justifies more. A native player owns the device. Neither it nor an engine owns application tables.
 
 Native code and third-party DSP plugins may need a separate process for crash and resource isolation. Introduce that boundary when implementing plugin hosting or when the runtime demonstrably requires it. Endpoint execution owns hardware access and reports what the hardware path can actually confirm.
 
@@ -77,7 +91,7 @@ Native code and third-party DSP plugins may need a separate process for crash an
 
 Support direct OIDC and a trusted authentication proxy as alternatives; direct OIDC with administrator and listener roles comes first (DEC-16), and [identity.md](identity.md) specifies it. In direct mode validate issuer, audience, signature, expiry and relevant flow protections. Browser session design must address CSRF, cookie scope and token handling; native clients will need an appropriate public-client flow. In proxy mode, authenticate the proxy or enforce an equivalent controlled network boundary; reject identity headers from untrusted callers and require the proxy to strip client-supplied copies. Do not allow proxy authentication mode to accidentally be exposed through a bypass route.
 
-Use stable internal principals linked to issuer and subject. Map external groups to explicit application permissions. Every API operation receives an authenticated principal from the first API slice onwards; a development deployment supplies a fixed principal through the same path until an identity adapter exists, so authorisation is never retrofitted. Check authorisation on every relevant operation, including search, artwork, stream access, history and zone commands. Protect administrative and diagnostic APIs. Do not treat a valid OIDC token as permission to administer the installation.
+Use issuer and subject for identity. Apply DEC-33 to all protected routes, including search, artwork, stream access, history, commands, administration and diagnostics. Production refuses incomplete sign-in configuration. A test can provide a controlled issuer without adding a production authentication switch.
 
 Player identities are separately enrolled and scoped to permitted endpoint actions. Transport authentication is independent of user login and IP address. Support credential revocation and rotation. The precise enrolment and TLS model remains open.
 
@@ -91,11 +105,15 @@ Server deployment should use read-only media mounts, configurable persistent app
 
 Configuration has explicit defaults, validation and secret references. Distinguish operator-level settings from user-curated state. Document which settings require a restart and which can change during playback. Avoid requiring a cluster to exercise normal application development.
 
-Settings are command-line flags, and each can also be given as an environment variable (DEC-23). A secret is never a flag value, because arguments are visible to other processes: it comes from the environment or from a file that a setting names. The server validates every setting before it listens and refuses to start on an invalid one, with an error that names the setting and never prints a secret. Every setting has a default except those only the operator can know: where the database is, which directories hold music and, until M2, who the fixed principal is. A setting is read at start and changes with a restart.
+Use flags with environment equivalents under DEC-23. Read secrets only from the environment or named files. Require database, media and identity settings before listening. An invalid setting reports its name without its value. Restart to pick up changes.
 
 A media root is configured as an absolute path, or as an identifier and a path when the operator moves a known root ([library.md](library.md#media-roots)). Roots are not managed through the API, because a path means something only where the operator mounted it.
 
-Expose structured logs, health and readiness checks and useful metrics. The server is ready when it has reached the database and applied its migrations. Readiness does not depend on a media root, a scan or an optional provider, so that an unavailable share degrades the library and does not take the application out of service. Correlate playback session and job identifiers across components. Report queue lag, scan progress, unavailable roots, provider failures, endpoint reachability, underruns and processing errors where measured. Avoid uncontrolled high-cardinality metrics and secret-bearing labels. OpenTelemetry and Prometheus-compatible metrics are candidates, not mandatory early dependencies.
+Declare readiness once migrations, connection to the database and required configuration have succeeded. Keep the service ready during a storage outage. Bound concurrent probes and full reads independently, allow interactive requests to take priority and isolate work by root. Hold no database transaction while waiting on a media read. Exercise a stalled root while browsing another. Measure actual stall behaviour before choosing stronger process isolation.
+
+Separate catalogue readiness from media availability. Expose scan progress, unavailable sources, negotiation failures, underruns and queue lag with bounded identifiers and no secrets. Distinguish a problem resolving a name from a refused connection, failed authentication, an unsupported output or a stalled file.
+
+Start with one active server. Ensure an upgrade cannot leave two writers scanning the same root. Before a change to durable formats, exercise a populated upgrade and failure recovery using the supported PostgreSQL version. Restore into an empty data directory and read the original references through the API. Document the supported restore target and what happens if an older binary encounters a newer schema.
 
 ## Initial technology hypotheses
 

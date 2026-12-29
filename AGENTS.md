@@ -15,6 +15,7 @@ Respect the actual codebase and established local conventions. The foundation do
 - The north star binds every change. If your task conflicts with it, report the conflict as the result of the task; a change to the north star is its own issue and pull request. If a task cannot proceed without settling an open question (`Q`), or needs an alternative to a recorded decision, stop and say what decision is needed rather than choosing silently in code; the decision is its own issue.
 - CONTRIBUTING.md lists what needs the operator first: dependencies not clearly compatible with Apache-2.0, real hardware or library access, and publishing.
 - The current focus is stated at the top of the [roadmap](docs/product/roadmap.md). Work outside it needs a task that says so.
+- For an implementation task, read the nearest feature epic and identify the scenario this change enables. If the task joins the parts needed to demonstrate the outcome, include its executable scenario under the [feature workflow](CONTRIBUTING.md#deliver-a-feature). Preserve the release evidence when tasks move.
 
 ## Before changing code
 
@@ -46,7 +47,7 @@ These limits hold whatever they cost.
 | --- | --- |
 | PP-2 | Write, rename, move or delete anything in a source music root, or place derived files beside source media. |
 | PP-8, PP-9 | Skip server-side authentication or authorisation on any read, media access or command. |
-| PP-6 | Let a strict bit-exact request silently resample, apply gain or change codec. |
+| PP-6 | Deliver an unverified or altered signal under a strict bit-exact request. |
 | EP-7 | Log or expose secrets. |
 
 The rest are goals. Each row says what a change protects. How far to go is a judgement: weigh the harm prevented against the duty, wait or decision it puts on a person, prefer an outcome that can be corrected over a safeguard paid for every time, and say so in the change when the trade-off is one a listener or operator would notice. The [experience steers](docs/product/experience.md) give the questions to ask.
@@ -57,7 +58,7 @@ The rest are goals. Each row says what a change protects. How far to go is a jud
 | PP-3 | Artist identity, credited text, musical relationships and browse groups kept distinct, and identity that does not rest on a path or provider ID. |
 | PP-4 | The owning domain's validation, provenance and a way to undo for provider or AI output, and manual locks. |
 | PP-6 | A reported signal path that matches the executed one. |
-| REQ-11 | A playback engine reached only through its API, holding no library, queue or user state. |
+| REQ-11 | Changing the execution implementation without changing library identities, queues or listening history. |
 | PP-7 | A native player that needs no discovery, multicast or shared L2 segment, and identities that are not addresses. |
 | PP-8, PP-9 | The distinction between users, administrators and enrolled devices. |
 | PP-10 | The listener's and operator's time: no duty, wait or decision that the system could carry itself. |
