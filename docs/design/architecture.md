@@ -114,6 +114,38 @@ Ingestion, reconciliation, provider fetches and audio analysis are cancellable, 
 
 Keep work that depends on mounted media scheduled where that media is accessible. Limit scanning and analysis so they cannot starve active playback. If the deployment later has multiple workers or replicas, define job ownership and leases and prevent conflicting execution. Initial single-active-server operation is acceptable; Kubernetes packaging is not a promise of active-active availability.
 
+### Database upgrades and recovery
+
+Under [DEC-38](../decisions/0038-database-upgrades.md), the costs to people are as follows (PP-10).
+
+- Listeners wait while the single server is replaced and required database changes commit. Serving sooner could expose partially converted permissions or references. Scans, artwork and other rebuildable work stay off this path. Only a restore requires fresh sign-in because a snapshot can predate a revocation.
+- The operator replaces the server with the previous process stopped. The deployment orders this automatically where possible. Two versions cannot safely scan or serve the same changing database. There is no separate migration command or approval on ordinary startup.
+- The operator retains a consistent PostgreSQL backup if they want to return to the previous format. Existing deployment backups can supply it. A recovery point just before upgrade minimises lost edits. The server cannot recover overwritten values from media or choose how much recent work to sacrifice.
+- On failure the operator fixes the reported cause and restarts, or selects a compatible image. Only if returning to an earlier state is worth losing subsequent changes do they restore a backup in isolation and switch over. Automatic rollback could silently discard those changes.
+
+#### One order across owners
+
+Each owner supplies forward SQL for its own tables and the populated cases that must survive it. Server assembly owns a single ordered manifest and the database history. Identify each script by a global positive revision, stable owner and descriptive slug, for example `0005_inventory_asset_index.sql`. Store the revision, owner, slug and SHA-256 of the exact embedded bytes in each history row (the receipt for a committed step). Keep product names out of those identifiers (Q-01). Order by numeric revision starting at one. A prerequisite must appear earlier. Never derive order from timestamps, registration or directory traversal.
+
+Append to the merged history. If inventory and identity both choose the next revision, the later contributor rebases and renumbers only the unmerged addition, even if the filenames differ. Keep merged entries and SQL immutable. Correct committed effects with a new step.
+
+Before merge, the offline check compares all migration sources with the production manifest and embedded bytes one for one. Reject omissions, unexpected files, malformed entries, duplicate revisions or names, gaps and reordering before constructing any keyed lookup that could hide a duplicate. Exercise the combined order on empty PostgreSQL and upgrade a populated prior prefix through the same startup operation. This catches SQL collisions such as two owners creating the same relation that filename validation cannot detect. Check retained values and constraints, since silently ignoring an existing object can hide a conflict. Startup repeats structural validation on the embedded set before writing anything.
+
+#### Startup and interruption
+
+1. Server assembly validates required settings and connects to a supported PostgreSQL with privileges scoped to application objects. Before inspecting history, try to take one exclusive session advisory lock with a fixed key shared across releases in that database. Use that dedicated session for all migration transactions. Refuse a competing start. Hold the lock until requests and workers have stopped. On loss of that session withdraw readiness, stop work and exit. A disconnected process may detect loss late, so the deployment still stops the previous process before replacement (DEC-10).
+2. Only an empty application namespace can start without history. Bootstrap the history with the first step in its transaction. Read every row in revision order. Require an exact prefix including digests. Refuse a history with extra, changed, duplicate, missing interior or unrecognised entries without changing it, even for read-only access. Never infer a version from a maximum number, adopt existing tables or repair history on startup.
+3. Apply each missing revision in its own transaction, including its data conversion, invariant checks and history insert. Only the runner controls commit. Admit transactional SQL only, with no external effects or reliance on rollback of sequence allocation. Bound lock waits and execution, honour cancellation and stop at the first failure. Roll back the active step where possible and close the session. Earlier commits stand. After a lost commit reply, reconnect on the next start and read history before deciding whether to retry.
+4. Require the complete matching history before opening a listener, declaring readiness or starting any domain work. A matching restart performs no migration writes. Application tests and the executable use the same gate. Exercise a failed step through production startup and check both that no route accepts requests and that no scan begins.
+
+Report the startup phase, trusted revision if known, failure class and remedy. Omit raw database errors, SQL, row values and connection details (EP-7). Distinguish an unavailable database or busy lock from a failed step and an incompatible history. Retry after correcting a transient cause. For newer data run the matching server or one that contains the entire installed prefix. For divergence recover the matching build or a known good backup. Never skip a failed step, rewrite receipts or migrate down.
+
+#### Restore boundary
+
+Support a complete, consistent database copy including history restored into a fresh database on the same or a newer PostgreSQL major supported by the target server (DEC-21), using a transfer method compatible with both versions. The deployment supplies the copy and confirms successful completion before exposing the target. A matching history alone cannot establish that all data was restored. Keep the old database separate. Use the original application revision or any build containing that exact prefix, including across skipped releases. Returning to an older reader requires a backup it can read.
+
+Restore with an empty data directory and the installation's configuration and read-only roots. The offline restore procedure automatically runs the identity owner's session invalidation for the restored revision before starting any reader. Clear sign-in sessions and pending sign-in state, preserving user links and ownership. Skip this step only for revisions predating sign-in. Stop recovery if invalidation fails. A restored database can look identical to an ordinary restart, so this step belongs to restore alone. Subsequent [sign-in](identity.md#signing-in) evaluates current groups. Verify through authenticated reads that original identifiers resolve, private preferences stay separate and a revoked cookie grants nothing. Rebuild derivations on demand without requiring a rescan to recover decisions.
+
 ## Playback runtime
 
 Keep the data path independent of metadata provider calls, AI requests and user-interface updates. Playback plans are resolved before execution and refer to authorised media, policy and endpoint capabilities. Stream data with bounded buffers, backpressure and cancellation. DSP or codec failures are propagated to the playback coordinator with meaningful diagnostics.
@@ -150,7 +182,7 @@ Declare readiness once migrations, connection to the database and required confi
 
 Separate catalogue readiness from media availability. Expose scan progress, unavailable sources, negotiation failures, underruns and queue lag with bounded identifiers and no secrets. Distinguish a problem resolving a name from a refused connection, failed authentication, an unsupported output or a stalled file.
 
-Start with one active server. Ensure an upgrade cannot leave two writers scanning the same root. Before a change to durable formats, exercise a populated upgrade and failure recovery using the supported PostgreSQL version. Restore into an empty data directory and read the original references through the API. Document the supported restore target and what happens if an older binary encounters a newer schema.
+Use the [single-server upgrade and recovery contract](#database-upgrades-and-recovery) for both bare metal and Kubernetes. Exercise populated upgrade, failure recovery and restore before changing durable formats.
 
 ## Initial technology hypotheses
 

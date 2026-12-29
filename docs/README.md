@@ -39,6 +39,7 @@ Kept true to the code. One file per owning area.
 - [0020-media-identity.md](decisions/0020-media-identity.md): rationale for durable media and track identities.
 - [0036-recording-identity.md](decisions/0036-recording-identity.md): why recordings span releases and playlists retain the chosen tracks.
 - [0037-metadata-fields.md](decisions/0037-metadata-fields.md): why Tonary retains observations separately from field definitions and personal tags.
+- [0038-database-upgrades.md](decisions/0038-database-upgrades.md): why the server upgrades one ordered history and how a failed upgrade can resume.
 
 ### `spikes/` — evidence
 
