@@ -1,10 +1,10 @@
-# Tonary: north star
+# What Tonary must deliver
 
-**Status:** binding. This document says what Tonary is for, what it must do and which properties every part of it must keep. It does not describe mechanisms: each area has its design under [design/](design/), choices are recorded in the [decision register](decisions/README.md) and the order of work is in the [roadmap](product/roadmap.md). Those may change without this document changing.
+**Status** — Binding. This document governs changes under [Weighing what is here](#weighing-what-is-here). The [vision](product/vision.md) describes the experience. The [decision register](decisions/README.md) records how we intend to deliver it and the [roadmap](product/roadmap.md) sets the order.
 
 ## Why
 
-People who collect music have already made a deliberate investment in finding, buying, ripping and curating it. Tonary makes that collection easier to understand, more rewarding to explore and more flexible to play: a rich library, personalised discovery and a controllable audio system, self-hosted and centred on the music the listener owns. [vision.md](product/vision.md) describes the audience, the experiences and the scope.
+Tonary helps people get more out of the music they own. A listener who knows what they want can reach the right edition and play it where they are. Someone with nothing in mind can find an album worth hearing. Both can trust what Tonary says about their collection and the sound it delivers.
 
 ## Changing this document
 
@@ -20,7 +20,7 @@ Four limits are not weighed, because breaking one cannot be undone or breaks the
 
 - Nothing modifies, renames, moves or deletes anything in a source media root (PP-2).
 - Every read, media access and command is authenticated and authorised on the server (PP-8, PP-9).
-- A strict bit-exact request is not served with an altered signal unless the listener is told (PP-6).
+- When strict bit-exact playback is requested, Tonary refuses a path that cannot preserve the signal at the declared boundary (PP-6). Changing the policy requires an explicit choice.
 - Secrets are not logged or exposed (EP-7).
 
 Where a goal conflicts with its cost, prefer an outcome that can be corrected afterwards over a safeguard that is paid for every time. A wrong automatic match that is visible and can be undone usually costs less than a step, a wait or a question on every occasion.
@@ -29,21 +29,21 @@ Where the trade-off is one a listener or operator would notice, the design state
 
 ## Requirements
 
-Each `REQ` is something the product must do. Requirements say what, not how or when.
+These are capabilities of the product over its lifetime. The roadmap chooses which capability to deliver next. A later capability warrants an early experiment when its outcome could change a decision we need to make now.
 
 | ID | Requirement |
 | --- | --- |
-| REQ-01 | Self-hosted Linux server with an API and web frontend; future native iOS and Android clients. |
-| REQ-02 | Read-only source music, including mounted network storage; authoritative editable library and tags in application-owned persistent state. |
-| REQ-03 | Multi-format ingestion, organisation, tagging, multiple metadata sources, reconciliation, playlists and smart playlists. |
-| REQ-04 | User-customisable browse groups for artist navigation that are not dictated solely by literal credits. |
-| REQ-05 | Music discovery, personalised recommendations and radio with configurable AI/embedding capabilities, centred on the local collection. |
-| REQ-06 | Zones, playback, transcoding, DSP, EQ, filter configuration, VST plugin support and bit-exact playback capability. |
-| REQ-07 | Routed endpoint addressing as a first-class path; L2 discovery must not be mandatory for native endpoints. |
-| REQ-08 | Direct or proxy-fronted OIDC, multiple users and group-based permissions. |
-| REQ-09 | Kubernetes deployment and a practical path to existing Pi 4B and Node 2i equipment, with replacement of the endpoint OS or Node hardware acceptable. |
-| REQ-10 | Configuration and diagnostics suitable for technically capable operators. |
-| REQ-11 | The playback engine is swappable: the server drives it only through a defined API, and the same engine runs either inside the server process or as a separate sidecar process. |
+| REQ-01 | Run a self-hosted music system on Linux. Give listeners a responsive web client, native iOS and Android experiences and an API through which clients can perform product operations. |
+| REQ-02 | Use local and network-mounted collections in place, including several roots. Keep edits, tags and organisation in recoverable application-owned storage. |
+| REQ-03 | Understand multiple audio formats, preserve credits and editions, reconcile metadata from multiple sources and let people correct, organise and search the collection, including through playlists and smart playlists. Compare track lists, pressings and transfers within an album and remember a preferred version independently of file layout. |
+| REQ-04 | Let listeners browse artists, aliases, collaborations and related projects in overlapping groups of their choosing while retaining the original credits. |
+| REQ-05 | Help people choose music from their collection through rediscovery, personalised recommendations and radio. Let them control whether and how optional AI contributes. |
+| REQ-06 | Play albums and queues in chosen zones. Support gapless listening where formats permit, transcoding, strict bit-exact playback and configurable, ordered audio processing chains. Let listeners save, select and bypass output-specific correction presets including headphone equalisation. Report what ran and what can be verified. |
+| REQ-07 | Enrol, reach and diagnose native endpoints across routed IPv4 and IPv6 networks using explicit addressing, independently of local discovery. |
+| REQ-08 | Let households share a library and equipment with separate identities, group-based access and private listening data. Support existing sign-in infrastructure directly and through a trusted proxy. |
+| REQ-09 | Support deployment in Kubernetes and playback on a modest Linux endpoint connected to an external audio system. Give existing network-player owners a practical route to listening, including replacement hardware where necessary. |
+| REQ-10 | Let an operator configure, diagnose, upgrade, back up and restore Tonary. Show which component failed and how to recover without exposing private data. |
+| REQ-11 | Allow a different playback implementation or device family to serve a zone without changing library identities, rebuilding queues or losing listening history. Keep playback intent and policy independent of the implementation that delivers sound. |
 
 ## Product principles
 
@@ -69,7 +69,7 @@ Browsing and discovery should lead naturally to playback. Album ordering, contin
 
 ### PP-6 — Fidelity is a contract
 
-Audio transformations must be deliberate and observable. A strict bit-exact policy cannot silently fall back to an altered signal. Declare the boundary at which fidelity is measured and the limits of the available evidence. Negotiated capabilities and observed behaviour take precedence over marketing terms.
+Audio transformations must be deliberate and observable. Describe the boundary at which fidelity is measured and the limits of the evidence. A strict request fails with an explanation if preservation cannot be established there. A listener can explicitly choose a processed path. Report its actual effects, including gain, conversion and any unknown downstream behaviour.
 
 ### PP-7 — Connectivity is independent of discovery
 
@@ -103,7 +103,7 @@ Keep dependency direction visible and acyclic. Avoid broad utility packages, ser
 
 ### EP-3 — Start with concrete behaviour
 
-Use a modular server deployment initially. Add process or service boundaries when isolation, scheduling, hardware access or operational requirements justify them. Establish those boundaries in code first where appropriate. Avoid distributed coordination, brokers, caches and extension frameworks without a concrete use case.
+Start with the smallest design that delivers the behaviour. Add a process boundary when isolation, scheduling, hardware access or operational requirements justify it. Prove the responsibilities in code first where practical. Additional infrastructure and extension mechanisms need a concrete use case.
 
 ### EP-4 — Explicit lifecycle and failure
 
