@@ -22,7 +22,7 @@ The [application structure](docs/design/architecture.md#application-structure) g
 | [`kindling/roles/`](kindling/README.md) | Tonary’s instruction supplements and how to install a reviewed revision |
 | `flake.nix`, `scripts/` | Development shell, the repository's commands and their shared cache setup |
 
-Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. The generated music library shared by several packages lives in [`internal/musicfixture`](internal/musicfixture/). Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
+Player and engine locations follow from M5. Fixtures live beside the tests that use them, in `testdata/`. The generated music library shared by several packages lives in [`internal/musicfixture`](internal/musicfixture/). Tests that need PostgreSQL use [`internal/pgtest`](internal/pgtest/). Use `tonary` where code needs the product's name, and keep it out of persisted identifiers and stored data (Q-01).
 
 ## Tools and verification
 
