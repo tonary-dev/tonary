@@ -48,6 +48,7 @@ Kept true to the code. One file per owning area.
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md): the workflow for people and agents.
 - [AGENTS.md](../AGENTS.md): design rules agents apply while writing code.
+- [Kindling roles](../kindling/README.md) documents Tonary’s role supplements and how the operator selects a revision.
 
 ## How to read them
 
