@@ -113,6 +113,15 @@ fi
 step "go vet"
 go vet ./...
 
+step "production dependencies"
+# Experiments stay out of the binaries. Tests may import them.
+module="$(go list -m)"
+production="$(go list -deps ./cmd/... ./internal/...)"
+if grep -F "$module/experiments/" <<<"$production"; then
+  printf 'production code depends on the experiment packages above\n'
+  exit 1
+fi
+
 step "go test"
 go test ./...
 
